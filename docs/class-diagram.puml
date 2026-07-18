@@ -1,0 +1,270 @@
+@startuml CarFactoryClassDiagram
+
+' ============================================================
+'  Car Factory - Diagramme de Classes UML
+'  Architecture organisee par modules (packages)
+' ============================================================
+
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam linetype ortho
+skinparam packageStyle rectangle
+skinparam classBackgroundColor #FDFEFE
+skinparam classBorderColor #2C3E50
+skinparam packageBackgroundColor #ECF0F1
+skinparam packageBorderColor #34495E
+skinparam ArrowColor #34495E
+skinparam stereotypeCBackgroundColor #AED6F1
+
+hide circle
+
+' ============================================================
+'  ENUMERATIONS
+' ============================================================
+package "Enumerations" <<Frame>> {
+    enum CarStatus {
+        AVAILABLE
+        SOLD
+        RENTED
+        UNAVAILABLE
+    }
+    enum RentalStatus {
+        PENDING
+        ACTIVE
+        COMPLETED
+        CANCELLED
+    }
+    enum RepairStatus {
+        REQUESTED
+        SCHEDULED
+        IN_PROGRESS
+        DONE
+        CANCELLED
+    }
+    enum OrderStatus {
+        PENDING
+        CONFIRMED
+        READY
+        DELIVERED
+        CANCELLED
+    }
+    enum PaymentMethod {
+        CASH_ON_HAND
+    }
+}
+
+' ============================================================
+'  MODULE 1 - USERS
+' ============================================================
+package "1. User Management" <<Rectangle>> {
+    abstract class User {
+        - id : Long
+        - firstName : String
+        - lastName : String
+        - email : String
+        - phone : String
+        - password : String
+        - createdAt : Date
+        + login() : boolean
+        + logout() : void
+        + updateProfile() : void
+    }
+
+    class Client {
+        - address : String
+        - loyaltyPoints : int
+        + placeOrder(cart : Cart) : Order
+        + rentCar(car : CarForRent) : Rental
+        + requestRepair(desc : String) : RepairRequest
+    }
+
+    class Admin {
+        - role : String
+        + manageUsers() : void
+        + manageStock() : void
+        + validateOrder(order : Order) : void
+    }
+
+    class Mechanic {
+        - specialty : String
+        - experienceYears : int
+        + diagnose(req : RepairRequest) : void
+        + repair(app : RepairAppointment) : void
+    }
+
+    User <|-- Client
+    User <|-- Admin
+    User <|-- Mechanic
+}
+
+' ============================================================
+'  MODULE 2 - CARS CATALOG
+' ============================================================
+package "2. Car Catalog" <<Rectangle>> {
+    abstract class Car {
+        - id : Long
+        - brand : String
+        - model : String
+        - year : int
+        - color : String
+        - mileage : int
+        - price : double
+        - status : CarStatus
+    }
+
+    class CarForSale {
+        - warrantyMonths : int
+        - isNew : boolean
+    }
+
+    class CarForRent {
+        - dailyRate : double
+        - available : boolean
+    }
+
+    Car <|-- CarForSale
+    Car <|-- CarForRent
+}
+
+' ============================================================
+'  MODULE 3 - RENTAL
+' ============================================================
+package "3. Rental" <<Rectangle>> {
+    class Rental {
+        - id : Long
+        - startDate : Date
+        - endDate : Date
+        - totalPrice : double
+        - status : RentalStatus
+        + calculatePrice() : double
+        + confirm() : void
+        + cancel() : void
+    }
+}
+
+' ============================================================
+'  MODULE 4 - REPAIRS
+' ============================================================
+package "4. Repairs" <<Rectangle>> {
+    class RepairRequest {
+        - id : Long
+        - description : String
+        - requestDate : Date
+        - status : RepairStatus
+        + schedule(date : Date) : RepairAppointment
+    }
+
+    class RepairAppointment {
+        - id : Long
+        - scheduledDate : Date
+        - duration : int
+        - finalCost : double
+        + complete() : void
+    }
+
+    RepairRequest "1" --> "0..1" RepairAppointment : generates
+}
+
+' ============================================================
+'  MODULE 5 - SHOP (Accessories & Spare Parts)
+' ============================================================
+package "5. Shop" <<Rectangle>> {
+    abstract class Product {
+        - id : Long
+        - name : String
+        - description : String
+        - price : double
+        - stockQuantity : int
+        + decreaseStock(q : int) : void
+        + isAvailable() : boolean
+    }
+
+    class Accessory {
+        - category : String
+    }
+
+    class SparePart {
+        - reference : String
+        - compatibleModels : String
+    }
+
+    Product <|-- Accessory
+    Product <|-- SparePart
+}
+
+' ============================================================
+'  MODULE 6 - ORDERS & PAYMENTS
+' ============================================================
+package "6. Orders & Payments" <<Rectangle>> {
+    class Cart {
+        - id : Long
+        - createdAt : Date
+        + addItem(p : Product, q : int) : void
+        + removeItem(item : CartItem) : void
+        + getTotal() : double
+    }
+
+    class CartItem {
+        - quantity : int
+        - unitPrice : double
+        + getSubtotal() : double
+    }
+
+    class Order {
+        - id : Long
+        - orderDate : Date
+        - totalAmount : double
+        - status : OrderStatus
+        + confirm() : void
+        + cancel() : void
+    }
+
+    class Invoice {
+        - id : Long
+        - issueDate : Date
+        - amount : double
+        - paid : boolean
+        + generate() : void
+    }
+
+    class Payment {
+        - id : Long
+        - amount : double
+        - paymentDate : Date
+        - method : PaymentMethod
+        + validate() : void
+    }
+
+    Cart "1" *-- "0..*" CartItem : contains
+    Order "1" --> "1" Invoice : produces
+    Invoice "1" --> "1" Payment : settled by
+}
+
+' ============================================================
+'  CROSS-MODULE RELATIONSHIPS
+' ============================================================
+
+' --- Client owns cart, orders, rentals, repair requests
+Client "1" --> "0..1" Cart : owns
+Client "1" --> "0..*" Order : places
+Client "1" --> "0..*" Rental : makes
+Client "1" --> "0..*" RepairRequest : submits
+
+' --- Cart items reference products
+CartItem "0..*" --> "1" Product : refers to
+
+' --- Order is built from a cart (aggregation)
+Order "1" o-- "1" Cart : built from
+
+' --- Rental links client to a rentable car
+Rental "0..*" --> "1" CarForRent : concerns
+
+' --- Mechanic handles appointments
+Mechanic "1" --> "0..*" RepairAppointment : handles
+
+' --- Admin supervises orders and stock
+Admin "1" ..> "0..*" Order : validates
+Admin "1" ..> "0..*" Product : manages
+
+@enduml

@@ -1,0 +1,302 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Détail Commande - Dashboard{% endblock %}
+
+{% block content %}
+<div>
+<!-- Sidebar -->
+<aside class="dashboard-sidebar" id="dashboardSidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon"><i class="bi bi-car-front-fill"></i></div>
+    <span style="font-size:1.1rem;font-weight:800;color:#fff;">Car<span class="text-warning">Factory</span></span>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-section">Principal</div>
+    <a href="/dashboard/" class="sidebar-link"><i class="bi bi-speedometer2"></i> Tableau de bord</a>
+    <a href="/dashboard/voitures/" class="sidebar-link"><i class="bi bi-car-front"></i> Voitures</a>
+    <a href="/dashboard/commandes/" class="sidebar-link active"><i class="bi bi-bag-check"></i> Commandes</a>
+    <a href="/dashboard/paiements/" class="sidebar-link"><i class="bi bi-credit-card"></i> Paiements</a>
+    <div class="sidebar-section mt-2">Services</div>
+    <a href="/dashboard/locations/" class="sidebar-link"><i class="bi bi-calendar-check"></i> Locations</a>
+    <a href="/dashboard/reparations/" class="sidebar-link"><i class="bi bi-tools"></i> Réparations</a>
+    <a href="/dashboard/rendez-vous/" class="sidebar-link"><i class="bi bi-clock-history"></i> Rendez-vous</a>
+    <div class="sidebar-section mt-2">Stock</div>
+    <a href="/dashboard/accessoires/" class="sidebar-link"><i class="bi bi-bag"></i> Accessoires</a>
+    <a href="/dashboard/pieces/" class="sidebar-link"><i class="bi bi-gear-wide"></i> Pièces auto</a>
+    <div class="sidebar-section mt-2">Gestion</div>
+    <a href="/dashboard/employes/" class="sidebar-link"><i class="bi bi-people"></i> Employés</a>
+    <a href="/dashboard/clients/" class="sidebar-link"><i class="bi bi-person-badge"></i> Clients</a>
+    <a href="/dashboard/avis/" class="sidebar-link"><i class="bi bi-star"></i> Avis</a>
+    <div class="sidebar-section mt-2">Compte</div>
+    <a href="#" class="sidebar-link text-danger" id="sidebarLogout"><i class="bi bi-box-arrow-right"></i> Déconnexion</a>
+    <div class="mt-3 px-3">
+      <a href="/dashboard/ajouter/" class="btn btn-warning w-100 fw-700 py-2" style="border-radius:12px;">
+        <i class="bi bi-plus-circle-fill me-2"></i>Ajouter un produit
+      </a>
+    </div>
+  </nav>
+</aside>
+
+<div class="dashboard-main">
+  <div class="dashboard-topbar">
+    <div class="d-flex align-items-center gap-3">
+      <button class="btn btn-sm btn-outline-secondary d-lg-none" onclick="document.getElementById('dashboardSidebar').classList.toggle('open')"><i class="bi bi-list"></i></button>
+      <div>
+        <h6 class="mb-0 fw-700">Détail Commande <span id="orderRef" class="text-warning"></span></h6>
+        <small class="text-muted"><a href="/dashboard/commandes/" class="text-muted text-decoration-none"><i class="bi bi-chevron-left"></i> Retour aux commandes</a></small>
+      </div>
+    </div>
+    <div class="d-flex gap-2">
+      <button class="btn btn-outline-secondary btn-sm" onclick="window.print()"><i class="bi bi-printer me-1"></i>Imprimer</button>
+      <button class="btn btn-warning btn-sm" id="updateStatusBtn" data-bs-toggle="modal" data-bs-target="#statusModal">
+        <i class="bi bi-pencil me-1"></i>Modifier statut
+      </button>
+    </div>
+  </div>
+
+  <div class="dashboard-content" id="orderDetail">
+    <div class="text-center py-5 text-muted"><div class="spinner-border text-warning"></div><p class="mt-2">Chargement...</p></div>
+  </div>
+</div>
+</div>
+
+<!-- Status Modal -->
+<div class="modal fade" id="statusModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius:16px;border:none;">
+      <div class="modal-header" style="background:linear-gradient(135deg,#0f172a,#1e3a5f);border-radius:16px 16px 0 0;">
+        <h5 class="modal-title text-white fw-700"><i class="bi bi-pencil me-2 text-warning"></i>Modifier le statut</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4">
+        <div class="mb-3">
+          <label class="cf-label">Nouveau statut</label>
+          <select class="form-select cf-input" id="newStatus">
+            <option value="pending">En attente</option>
+            <option value="confirmed">Confirmée</option>
+            <option value="processing">En traitement</option>
+            <option value="shipped">Expédiée</option>
+            <option value="delivered">Livrée</option>
+            <option value="cancelled">Annulée</option>
+            <option value="refunded">Remboursée</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="cf-label">Note interne (optionnel)</label>
+          <textarea class="form-control cf-input" id="statusNote" rows="3" placeholder="Commentaire sur ce changement..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer border-0 px-4 pb-4">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+        <button class="btn btn-warning fw-700" onclick="OrderDetail.updateStatus()">
+          <i class="bi bi-check-lg me-1"></i>Enregistrer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const STATUS_LABELS = {
+  pending:'En attente', confirmed:'Confirmée', processing:'En traitement',
+  shipped:'Expédiée', delivered:'Livrée', cancelled:'Annulée', refunded:'Remboursée'
+};
+const STATUS_COLORS = {
+  pending:'warning', confirmed:'primary', processing:'info',
+  shipped:'primary', delivered:'success', cancelled:'danger', refunded:'secondary'
+};
+const PAYMENT_LABELS = { pending:'En attente', paid:'Payé', failed:'Échoué', refunded:'Remboursé' };
+
+const OrderDetail = {
+  orderId: null,
+  order: null,
+  statusModal: null,
+
+  async init() {
+    if (!Auth.isAdmin()) { window.location.href = '/connexion/'; return; }
+    document.getElementById('sidebarLogout')?.addEventListener('click', e => { e.preventDefault(); Auth.logout(); });
+    this.statusModal = new bootstrap.Modal(document.getElementById('statusModal'));
+
+    // Extract ID from URL path (/dashboard/commandes/42/)
+    const parts = window.location.pathname.replace(/\/$/, '').split('/');
+    this.orderId = parts[parts.length - 1];
+    await this.load();
+  },
+
+  async load() {
+    try {
+      this.order = await API.get(`/orders/${this.orderId}/`);
+      this.render();
+    } catch {
+      document.getElementById('orderDetail').innerHTML =
+        '<div class="alert alert-danger">Commande introuvable ou accès refusé.</div>';
+    }
+  },
+
+  render() {
+    const o = this.order;
+    document.getElementById('orderRef').textContent = `#${o.reference || o.id}`;
+    document.getElementById('newStatus').value = o.status;
+
+    const statusCls = STATUS_COLORS[o.status] || 'secondary';
+    const statusLbl = STATUS_LABELS[o.status] || o.status;
+    const payLbl = PAYMENT_LABELS[o.payment_status] || o.payment_status;
+
+    const items = (o.items || []).map(item => `
+      <tr>
+        <td>
+          <div class="d-flex align-items-center gap-3">
+            <div style="width:50px;height:40px;border-radius:8px;overflow:hidden;background:#f1f5f9;display:flex;align-items:center;justify-content:center;">
+              <i class="bi bi-${item.item_type==='car'?'car-front':item.item_type==='accessory'?'bag':'gear'} text-muted"></i>
+            </div>
+            <div>
+              <div class="fw-600">${item.name || 'Produit'}</div>
+              <div class="text-muted small">${item.item_type || ''}</div>
+            </div>
+          </div>
+        </td>
+        <td class="text-center">${item.quantity}</td>
+        <td class="text-end">${Number(item.unit_price).toLocaleString('fr-TN')} TND</td>
+        <td class="text-end fw-600">${Number(item.line_total).toLocaleString('fr-TN')} TND</td>
+      </tr>
+    `).join('') || '<tr><td colspan="4" class="text-center text-muted py-3">Aucun article</td></tr>';
+
+    const stepDone = ['pending','confirmed','processing','shipped','delivered'];
+    const stepIdx = stepDone.indexOf(o.status);
+
+    document.getElementById('orderDetail').innerHTML = `
+      <!-- Progress stepper -->
+      <div class="stat-card mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="fw-700 mb-0">Progression de la commande</h6>
+          <span class="badge bg-${statusCls}">${statusLbl}</span>
+        </div>
+        <div class="d-flex align-items-center gap-0">
+          ${['En attente','Confirmée','Traitement','Expédiée','Livrée'].map((lbl,i) => `
+            <div class="d-flex align-items-center flex-fill ${i < 4 ? '' : ''}">
+              <div class="text-center flex-fill">
+                <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-1
+                  ${i <= stepIdx ? 'bg-warning text-dark' : 'bg-light text-muted border'}"
+                  style="width:36px;height:36px;font-weight:700;font-size:0.85rem;">
+                  ${i < stepIdx ? '<i class="bi bi-check-lg"></i>' : i+1}
+                </div>
+                <div class="small ${i <= stepIdx ? 'fw-600' : 'text-muted'}">${lbl}</div>
+              </div>
+              ${i < 4 ? `<div class="flex-fill" style="height:3px;background:${i < stepIdx ? 'var(--cf-gold)' : '#e2e8f0'};"></div>` : ''}
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <!-- Order info -->
+        <div class="col-lg-8">
+          <div class="stat-card mb-4">
+            <div class="d-flex justify-content-between mb-3">
+              <h6 class="fw-700 mb-0"><i class="bi bi-bag-check me-2 text-warning"></i>Articles commandés</h6>
+              <small class="text-muted">${(o.items||[]).length} article(s)</small>
+            </div>
+            <div class="table-responsive">
+              <table class="table mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Produit</th>
+                    <th class="text-center">Qté</th>
+                    <th class="text-end">Prix unit.</th>
+                    <th class="text-end">Total</th>
+                  </tr>
+                </thead>
+                <tbody>${items}</tbody>
+                <tfoot class="table-light">
+                  <tr>
+                    <td colspan="3" class="text-end fw-600">Sous-total</td>
+                    <td class="text-end fw-600">${Number(o.subtotal || o.total || 0).toLocaleString('fr-TN')} TND</td>
+                  </tr>
+                  ${o.discount_amount ? `<tr><td colspan="3" class="text-end text-success">Remise</td><td class="text-end text-success">-${Number(o.discount_amount).toLocaleString('fr-TN')} TND</td></tr>` : ''}
+                  <tr>
+                    <td colspan="3" class="text-end fw-800 fs-5">Total TTC</td>
+                    <td class="text-end fw-800 fs-5 text-warning">${Number(o.total || 0).toLocaleString('fr-TN')} TND</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
+          <!-- Delivery address -->
+          ${o.shipping_address ? `
+          <div class="stat-card">
+            <h6 class="fw-700 mb-3"><i class="bi bi-geo-alt me-2 text-warning"></i>Adresse de livraison</h6>
+            <p class="mb-0 text-muted">${o.shipping_address}</p>
+          </div>` : ''}
+        </div>
+
+        <!-- Sidebar info -->
+        <div class="col-lg-4">
+          <!-- Client -->
+          <div class="stat-card mb-3">
+            <h6 class="fw-700 mb-3"><i class="bi bi-person me-2 text-warning"></i>Client</h6>
+            <div class="d-flex align-items-center gap-3">
+              <div class="rounded-circle bg-warning d-flex align-items-center justify-content-center text-dark fw-700"
+                   style="width:44px;height:44px;font-size:1.1rem;">
+                ${(o.client_name||'?')[0].toUpperCase()}
+              </div>
+              <div>
+                <div class="fw-600">${o.client_name || '–'}</div>
+                <div class="text-muted small">${o.customer_email || ''}</div>
+                ${o.customer_phone ? `<div class="text-muted small"><i class="bi bi-telephone me-1"></i>${o.customer_phone}</div>` : ''}
+              </div>
+            </div>
+          </div>
+
+          <!-- Payment -->
+          <div class="stat-card mb-3">
+            <h6 class="fw-700 mb-3"><i class="bi bi-credit-card me-2 text-warning"></i>Paiement</h6>
+            <div class="d-flex justify-content-between mb-2">
+              <span class="text-muted">Statut</span>
+              <span class="badge bg-${o.payment_status === 'paid' ? 'success' : o.payment_status === 'pending' ? 'warning' : 'danger'}">${payLbl}</span>
+            </div>
+            <div class="d-flex justify-content-between mb-2">
+              <span class="text-muted">Méthode</span>
+              <span class="fw-600">${o.payment_method || '–'}</span>
+            </div>
+            <div class="d-flex justify-content-between">
+              <span class="text-muted">Montant</span>
+              <span class="fw-700 text-warning">${Number(o.total || 0).toLocaleString('fr-TN')} TND</span>
+            </div>
+          </div>
+
+          <!-- Dates -->
+          <div class="stat-card">
+            <h6 class="fw-700 mb-3"><i class="bi bi-calendar3 me-2 text-warning"></i>Dates</h6>
+            <div class="d-flex justify-content-between mb-2">
+              <span class="text-muted">Passée le</span>
+              <span class="fw-600">${new Date(o.created_at).toLocaleDateString('fr-TN')}</span>
+            </div>
+            ${o.updated_at ? `<div class="d-flex justify-content-between"><span class="text-muted">Mise à jour</span><span class="fw-600">${new Date(o.updated_at).toLocaleDateString('fr-TN')}</span></div>` : ''}
+          </div>
+        </div>
+      </div>
+    `;
+  },
+
+  async updateStatus() {
+    const status = document.getElementById('newStatus').value;
+    const note = document.getElementById('statusNote').value;
+    try {
+      // Endpoint dédié au changement de statut (POST /orders/<id>/status/)
+      await API.post(`/orders/${this.orderId}/status/`, { status, notes: note });
+      this.statusModal.hide();
+      Toast.success('Statut mis à jour !');
+      await this.load();
+    } catch (e) {
+      Toast.error('Erreur lors de la mise à jour.');
+    }
+  }
+};
+
+document.addEventListener('DOMContentLoaded', () => OrderDetail.init());
+</script>
+{% endblock %}

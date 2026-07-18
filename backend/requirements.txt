@@ -1,0 +1,42 @@
+# Core (versions compatibles Python 3.13/3.14)
+Django>=5.1,<5.3
+djangorestframework>=3.15.2
+djangorestframework-simplejwt>=5.3.1
+django-cors-headers>=4.4
+django-environ>=0.11.2
+django-filter>=24.3
+
+# Database (SQLite par défaut — psycopg optionnel pour PostgreSQL en prod)
+# Décommentez la ligne suivante si vous utilisez PostgreSQL :
+# psycopg[binary]>=3.2
+
+# Authentication
+PyJWT>=2.9
+
+# File handling
+Pillow>=11.0
+
+# Celery (async tasks)
+celery>=5.4
+redis>=5.1
+django-celery-beat>=2.7
+
+# WebSocket
+channels>=4.1
+daphne>=4.1
+
+# Utilities
+django-extensions>=3.2.3
+django-crispy-forms>=2.3
+crispy-bootstrap5>=2024.10
+django-widget-tweaks>=1.5
+
+# API docs
+drf-spectacular>=0.27.2
+
+# Security
+django-ratelimit>=4.1
+
+# Production
+gunicorn>=23.0
+whitenoise>=6.7

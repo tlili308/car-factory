@@ -1,0 +1,479 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ car.brand }} {{ car.model }} {{ car.year }} - Car Factory{% endblock %}
+
+{% block content %}
+<div id="carDetailPage" data-slug="{{ slug }}">
+
+<!-- Breadcrumb -->
+<div style="background:#f8fafc;border-bottom:1px solid #e2e8f0;padding:0.75rem 0;">
+  <div class="container-xl">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a href="/" class="text-warning">Accueil</a></li>
+        <li class="breadcrumb-item"><a href="/voitures/" class="text-warning">Voitures</a></li>
+        <li class="breadcrumb-item active" id="bcCarName">Chargement...</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+
+<div class="container-xl py-4">
+  <!-- Loading state -->
+  <div id="carDetailLoading" class="text-center py-5">
+    <div class="loading-spinner mx-auto mb-3" style="width:48px;height:48px;border-width:3px;border-color:rgba(245,166,35,0.3);border-top-color:var(--cf-gold);"></div>
+    <p class="text-muted">Chargement du véhicule...</p>
+  </div>
+
+  <!-- Car detail content -->
+  <div id="carDetailContent" class="d-none">
+    <div class="row g-4">
+
+      <!-- ── LEFT: Gallery ── -->
+      <div class="col-lg-7">
+        <div class="car-detail-gallery">
+          <div class="gallery-main position-relative" id="galleryMain">
+            <img id="mainGalleryImg" src="" alt="" class="w-100">
+            <button class="car-card-fav position-absolute cf-client-only" id="detailFavBtn"
+              style="top:16px;right:16px;width:44px;height:44px;font-size:1.2rem;"
+              title="Ajouter aux favoris">
+              <i class="bi bi-heart"></i>
+            </button>
+            <div id="carBadges" style="position:absolute;top:16px;left:16px;display:flex;gap:6px;"></div>
+          </div>
+          <div class="gallery-thumbs" id="galleryThumbs"></div>
+        </div>
+
+        <!-- Features -->
+        <div class="bg-white rounded-xl p-4 mt-3 shadow-card">
+          <h5 class="fw-700 mb-3"><i class="bi bi-list-check me-2 text-warning"></i>Équipements & Options</h5>
+          <div id="carFeatures" class="row g-2">
+            <p class="text-muted small">Chargement...</p>
+          </div>
+        </div>
+
+        <!-- Reviews -->
+        <div class="bg-white rounded-xl p-4 mt-3 shadow-card">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-700 mb-0"><i class="bi bi-star-fill me-2 text-warning"></i>Avis clients</h5>
+            <button class="btn btn-outline-warning btn-sm cf-client-only" onclick="ReviewModal.open()" id="addReviewBtn">
+              <i class="bi bi-pencil me-1"></i>Laisser un avis
+            </button>
+          </div>
+          <div id="carReviews"><p class="text-muted small">Aucun avis pour le moment.</p></div>
+        </div>
+      </div>
+
+      <!-- ── RIGHT: Info & Actions ── -->
+      <div class="col-lg-5">
+        <div class="cf-form-card mb-3 p-0 overflow-hidden">
+          <div style="background:linear-gradient(135deg,#0f172a,#1e3a5f);padding:1.5rem;">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <div id="detailBrand" class="text-warning fw-600 small text-uppercase letter-spacing-1"></div>
+                <h2 id="detailTitle" class="text-white fw-800 mb-1" style="font-size:1.6rem;"></h2>
+                <div id="detailRating" class="star-rating"></div>
+              </div>
+              <span id="detailStatus" class="status-badge status-confirmed"></span>
+            </div>
+            <div class="mt-3">
+              <div id="detailPrice" class="text-white" style="font-size:2rem;font-weight:800;"></div>
+              <div id="detailRentalPrice" class="text-warning small d-none"></div>
+            </div>
+          </div>
+
+          <div class="p-4">
+            <!-- Specs grid -->
+            <div class="spec-grid mb-4" id="detailSpecs"></div>
+
+            <!-- Description -->
+            <div class="mb-4">
+              <h6 class="fw-700 text-muted text-uppercase small mb-2">Description</h6>
+              <p id="detailDescription" class="text-muted small mb-0"></p>
+            </div>
+
+            <!-- Action buttons -->
+            <div id="carActions" class="d-flex flex-column gap-2 cf-client-only">
+              <button class="btn btn-warning fw-700 py-2" id="btnBuy" onclick="CarDetail.buy()">
+                <i class="bi bi-cart-plus me-2"></i>Acheter ce véhicule
+              </button>
+              <button class="btn btn-outline-primary fw-600 py-2 d-none" id="btnRent" onclick="CarDetail.showRentalModal()">
+                <i class="bi bi-calendar-check me-2"></i>Louer ce véhicule
+              </button>
+              <a href="/rendez-vous/?car=" class="btn btn-outline-secondary py-2" id="btnAppointment">
+                <i class="bi bi-clock me-2"></i>Prendre rendez-vous (essai)
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contact card -->
+        <div class="cf-form-card">
+          <h6 class="fw-700 mb-3">Besoin d'informations ?</h6>
+          <div class="d-flex gap-2 mb-2">
+            <a href="tel:+33123456789" class="btn btn-outline-success btn-sm flex-fill">
+              <i class="bi bi-telephone me-1"></i>Appeler
+            </a>
+            <a href="/rendez-vous/" class="btn btn-outline-primary btn-sm flex-fill">
+              <i class="bi bi-chat me-1"></i>Message
+            </a>
+          </div>
+          <div class="d-flex align-items-center gap-2 text-muted small mt-2">
+            <i class="bi bi-shield-check text-success"></i>
+            Véhicule contrôlé et garanti par Car Factory
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── RENTAL MODAL ── -->
+<div class="modal fade" id="rentalModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content" style="border-radius:20px;border:none;">
+      <div class="modal-header" style="background:linear-gradient(135deg,#0f172a,#1e3a5f);border-radius:20px 20px 0 0;">
+        <h5 class="modal-title text-white fw-700"><i class="bi bi-calendar-check me-2 text-warning"></i>Réserver la location</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="cf-label">Date de début</label>
+            <input type="date" class="form-control cf-input" id="rentalStartDate">
+          </div>
+          <div class="col-md-6">
+            <label class="cf-label">Date de fin</label>
+            <input type="date" class="form-control cf-input" id="rentalEndDate">
+          </div>
+          <div class="col-md-6">
+            <label class="cf-label">Lieu de prise en charge</label>
+            <input type="text" class="form-control cf-input" id="rentalPickup" placeholder="Adresse ou agence">
+          </div>
+          <div class="col-md-6">
+            <label class="cf-label">Lieu de retour</label>
+            <input type="text" class="form-control cf-input" id="rentalReturn" placeholder="Adresse ou agence">
+          </div>
+        </div>
+        <div class="mt-3 p-3 rounded-xl" style="background:#f8fafc;">
+          <div class="d-flex justify-content-between">
+            <span class="text-muted small">Prix par jour</span>
+            <span class="fw-600 small" id="modalDailyRate">–</span>
+          </div>
+          <div class="d-flex justify-content-between mt-1">
+            <span class="text-muted small">Durée</span>
+            <span class="fw-600 small" id="modalDuration">–</span>
+          </div>
+          <hr class="my-2">
+          <div class="d-flex justify-content-between">
+            <span class="fw-700">Total estimé</span>
+            <span class="fw-800 text-warning fs-5" id="modalTotal">–</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer border-0 pt-0 pb-4 px-4">
+        <button class="btn btn-warning fw-700 px-5 py-2 w-100" onclick="CarDetail.confirmRental()">
+          <i class="bi bi-check-circle me-2"></i>Confirmer la réservation
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── REVIEW MODAL ── -->
+<div class="modal fade" id="reviewModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius:20px;border:none;">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-700">Laisser un avis</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body px-4">
+        <div class="mb-3">
+          <label class="cf-label">Note</label>
+          <div class="d-flex gap-2" id="starPicker">
+            {% for i in "12345" %}
+            <button type="button" class="btn btn-outline-warning btn-sm star-btn" data-rating="{{ i }}">{{ i }}★</button>
+            {% endfor %}
+          </div>
+          <input type="hidden" id="reviewRating" value="5">
+        </div>
+        <div class="mb-3">
+          <label class="cf-label">Titre</label>
+          <input type="text" class="form-control cf-input" id="reviewTitle" placeholder="Résumez votre avis">
+        </div>
+        <div class="mb-3">
+          <label class="cf-label">Commentaire</label>
+          <textarea class="form-control cf-input" id="reviewComment" rows="4" placeholder="Votre expérience..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer border-0 pt-0">
+        <button class="btn btn-warning fw-700 px-4" onclick="ReviewModal.submit()">Publier l'avis</button>
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const CarDetail = {
+  car: null,
+  slug: document.getElementById('carDetailPage').dataset.slug,
+  rentalModal: null,
+
+  async init() {
+    try {
+      this.car = await API.get(`/cars/${this.slug}/`);
+      this.render();
+    } catch (e) {
+      document.getElementById('carDetailLoading').innerHTML =
+        '<div class="alert alert-danger">Véhicule introuvable.</div>';
+    }
+  },
+
+  render() {
+    const c = this.car;
+    document.getElementById('carDetailLoading').classList.add('d-none');
+    document.getElementById('carDetailContent').classList.remove('d-none');
+
+    // Breadcrumb
+    document.getElementById('bcCarName').textContent = `${c.brand.name} ${c.model.name} ${c.year}`;
+    document.title = `${c.brand.name} ${c.model.name} ${c.year} - Car Factory`;
+
+    // Header info
+    document.getElementById('detailBrand').textContent = c.brand.name;
+    document.getElementById('detailTitle').textContent = `${c.model.name} ${c.year}`;
+    document.getElementById('detailPrice').textContent = Number(c.price).toLocaleString('fr-TN') + ' TND';
+    document.getElementById('detailDescription').textContent = c.description || 'Aucune description disponible.';
+
+    // Rating
+    const rating = c.average_rating || 0;
+    document.getElementById('detailRating').innerHTML =
+      '★'.repeat(Math.round(rating)) + '☆'.repeat(5 - Math.round(rating)) +
+      ` <small class="text-light opacity-75">(${rating.toFixed(1)} – ${c.reviews_count || 0} avis)</small>`;
+
+    // Status badge
+    const statusMap = { available:'Disponible', sold:'Vendu', reserved:'Réservé', rental:'En location', maintenance:'En maintenance' };
+    const statusClass = { available:'confirmed', sold:'cancelled', reserved:'pending', rental:'active', maintenance:'in_progress' };
+    document.getElementById('detailStatus').className = `status-badge status-${statusClass[c.status] || 'pending'}`;
+    document.getElementById('detailStatus').textContent = statusMap[c.status] || c.status;
+
+    // Rental price
+    if (c.is_for_rent && c.rental_price_per_day) {
+      const rp = document.getElementById('detailRentalPrice');
+      rp.classList.remove('d-none');
+      rp.innerHTML = `<i class="bi bi-calendar3 me-1"></i>${Number(c.rental_price_per_day).toLocaleString()}TND / jour`;
+      document.getElementById('btnRent').classList.remove('d-none');
+    }
+
+    // Badges
+    const badges = document.getElementById('carBadges');
+    if (c.is_featured) badges.innerHTML += '<span class="cf-badge cf-badge-featured"><i class="bi bi-star-fill me-1"></i>Vedette</span>';
+    if (c.is_for_rent) badges.innerHTML += '<span class="cf-badge cf-badge-rent"><i class="bi bi-key me-1"></i>Location</span>';
+
+    // Hide buy button if sold/rented
+    if (c.status !== 'available') {
+      document.getElementById('btnBuy').disabled = true;
+      document.getElementById('btnBuy').textContent = statusMap[c.status];
+    }
+
+    // Appointment link
+    document.getElementById('btnAppointment').href = `/rendez-vous/?car=${c.id}`;
+
+    // Specs
+    const specsData = [
+      { label: 'Carburant', value: this.fuelLabel(c.fuel_type), icon: 'bi-fuel-pump' },
+      { label: 'Transmission', value: c.transmission === 'automatic' ? 'Automatique' : c.transmission === 'manual' ? 'Manuelle' : 'Semi-auto', icon: 'bi-gear' },
+      { label: 'Kilométrage', value: (c.mileage || 0).toLocaleString() + ' km', icon: 'bi-speedometer2' },
+      { label: 'Puissance', value: c.power_hp ? c.power_hp + ' CV' : '–', icon: 'bi-lightning' },
+      { label: 'Carrosserie', value: ({sedan:'Berline',suv:'SUV',coupe:'Coupé',convertible:'Cabriolet',hatchback:'Compacte',wagon:'Break',van:'Fourgonnette',pickup:'Pickup'}[c.body_type]||c.body_type), icon: 'bi-car-front' },
+      { label: 'Couleur', value: c.color, icon: 'bi-palette' },
+      { label: 'Portes', value: c.doors, icon: 'bi-door-open' },
+      { label: 'Places', value: c.seats, icon: 'bi-people' },
+    ];
+    document.getElementById('detailSpecs').innerHTML = specsData.map(s => `
+      <div class="spec-item">
+        <div class="spec-label"><i class="bi ${s.icon} me-1"></i>${s.label}</div>
+        <div class="spec-value">${s.value}</div>
+      </div>`).join('');
+
+    // Gallery
+    this.renderGallery(c.images);
+
+    // Features
+    this.renderFeatures(c.features);
+
+    // Favorite button
+    const favBtn = document.getElementById('detailFavBtn');
+    favBtn.querySelector('i').className = `bi ${c.is_favorited ? 'bi-heart-fill text-danger' : 'bi-heart'}`;
+    if (c.is_favorited) favBtn.classList.add('active');
+    favBtn.addEventListener('click', () => Favorites.toggle(c.id, favBtn));
+
+    // Reviews
+    this.loadReviews();
+
+    // Rental modal
+    this.rentalModal = new bootstrap.Modal(document.getElementById('rentalModal'));
+    document.getElementById('modalDailyRate').textContent =
+      c.rental_price_per_day ? Number(c.rental_price_per_day).toLocaleString() + 'TND/jour' : '–';
+    this.bindRentalDates();
+  },
+
+  renderGallery(images) {
+    if (!images?.length) {
+      document.getElementById('mainGalleryImg').src = '/static/images/car-placeholder.jpg';
+      return;
+    }
+    const main = document.getElementById('mainGalleryImg');
+    const thumbs = document.getElementById('galleryThumbs');
+    main.src = images[0].image;
+    main.alt = this.car.model.name;
+    thumbs.innerHTML = images.map((img, i) => `
+      <div class="gallery-thumb ${i === 0 ? 'active' : ''}" onclick="CarDetail.switchImage(this, '${img.image}')">
+        <img src="${img.image}" alt="Photo ${i+1}">
+      </div>`).join('');
+  },
+
+  switchImage(thumb, src) {
+    document.getElementById('mainGalleryImg').src = src;
+    document.querySelectorAll('.gallery-thumb').forEach(t => t.classList.remove('active'));
+    thumb.classList.add('active');
+  },
+
+  renderFeatures(features) {
+    const el = document.getElementById('carFeatures');
+    if (!features?.length) { el.innerHTML = '<p class="text-muted small col-12">Aucune option listée.</p>'; return; }
+    const byCategory = features.reduce((acc, f) => {
+      const cat = f.category || 'Général';
+      if (!acc[cat]) acc[cat] = [];
+      acc[cat].push(f.name);
+      return acc;
+    }, {});
+    el.innerHTML = Object.entries(byCategory).map(([cat, items]) => `
+      <div class="col-12 mb-2">
+        <div class="fw-600 small text-muted text-uppercase mb-1">${cat}</div>
+        <div class="d-flex flex-wrap gap-2">
+          ${items.map(name => `<span class="badge bg-light text-dark border"><i class="bi bi-check-circle text-success me-1"></i>${name}</span>`).join('')}
+        </div>
+      </div>`).join('');
+  },
+
+  async loadReviews() {
+    try {
+      const data = await API.get('/reviews/', { car: this.car.id });
+      const el = document.getElementById('carReviews');
+      if (!data.results?.length) { el.innerHTML = '<p class="text-muted small">Aucun avis. Soyez le premier à en laisser un !</p>'; return; }
+      el.innerHTML = data.results.map(r => `
+        <div class="d-flex gap-3 py-3 border-bottom">
+          <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#f5a623,#e09410);flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;">
+            ${(r.client_name||'?')[0].toUpperCase()}
+          </div>
+          <div class="flex-fill">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <div class="fw-600 small">${r.client_name}</div>
+              <div class="star-rating" style="font-size:0.85rem;">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
+            </div>
+            ${r.title ? `<div class="fw-500 small mb-1">${r.title}</div>` : ''}
+            <p class="text-muted small mb-1">${r.comment}</p>
+            <div class="text-muted" style="font-size:0.72rem;">${new Date(r.created_at).toLocaleDateString('fr-TN')}</div>
+          </div>
+        </div>`).join('');
+    } catch {}
+  },
+
+  bindRentalDates() {
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('rentalStartDate').min = today;
+    document.getElementById('rentalEndDate').min = today;
+    const calc = () => {
+      const s = new Date(document.getElementById('rentalStartDate').value);
+      const e = new Date(document.getElementById('rentalEndDate').value);
+      if (s && e && e > s) {
+        const days = Math.ceil((e - s) / 86400000);
+        const total = days * Number(this.car.rental_price_per_day || 0);
+        document.getElementById('modalDuration').textContent = `${days} jours`;
+        document.getElementById('modalTotal').textContent = total.toLocaleString('fr-TN') + ' TND';
+      }
+    };
+    document.getElementById('rentalStartDate').addEventListener('change', calc);
+    document.getElementById('rentalEndDate').addEventListener('change', calc);
+  },
+
+  showRentalModal() {
+    if (!Auth.isAuthenticated()) { window.location.href = '/connexion/'; return; }
+    this.rentalModal.show();
+  },
+
+  async confirmRental() {
+    const start = document.getElementById('rentalStartDate').value;
+    const end = document.getElementById('rentalEndDate').value;
+    if (!start || !end) { Toast.warning('Veuillez sélectionner les dates.'); return; }
+    try {
+      const r = await API.post('/rentals/', {
+        car: this.car.id, start_date: start, end_date: end,
+        pickup_location: document.getElementById('rentalPickup').value,
+        return_location: document.getElementById('rentalReturn').value,
+      });
+      this.rentalModal.hide();
+      Toast.success('Réservation effectuée avec succès !');
+      setTimeout(() => window.location.href = '/mes-locations/', 1500);
+    } catch (e) {
+      Toast.error(e.data?.non_field_errors?.[0] || 'Erreur lors de la réservation.');
+    }
+  },
+
+  async buy() {
+    if (!Auth.isAuthenticated()) { window.location.href = '/connexion/'; return; }
+    await Cart.addItem('car', this.car.id, 1);
+    setTimeout(() => window.location.href = '/panier/', 1000);
+  },
+
+  fuelLabel(type) {
+    return { gasoline:'Essence', diesel:'Diesel', electric:'Électrique', hybrid:'Hybride', lpg:'GPL', hydrogen:'Hydrogène' }[type] || type;
+  }
+};
+
+const ReviewModal = {
+  modal: null,
+  init() { this.modal = new bootstrap.Modal(document.getElementById('reviewModal')); },
+  open() {
+    if (!Auth.isAuthenticated()) { window.location.href = '/connexion/'; return; }
+    this.modal.show();
+  },
+  async submit() {
+    const rating = document.getElementById('reviewRating').value;
+    const title = document.getElementById('reviewTitle').value;
+    const comment = document.getElementById('reviewComment').value;
+    if (!comment) { Toast.warning('Veuillez écrire un commentaire.'); return; }
+    try {
+      await API.post('/reviews/', { car: CarDetail.car.id, review_type: 'car', rating: parseInt(rating), title, comment });
+      this.modal.hide();
+      Toast.success('Avis soumis ! Il sera visible après modération.');
+    } catch (e) {
+      Toast.error('Erreur lors de la soumission.');
+    }
+  }
+};
+
+// Star picker
+document.querySelectorAll('.star-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const r = btn.dataset.rating;
+    document.getElementById('reviewRating').value = r;
+    document.querySelectorAll('.star-btn').forEach(b => {
+      b.classList.toggle('btn-warning', parseInt(b.dataset.rating) <= parseInt(r));
+      b.classList.toggle('btn-outline-warning', parseInt(b.dataset.rating) > parseInt(r));
+    });
+  });
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  CarDetail.init();
+  ReviewModal.init();
+});
+</script>
+{% endblock %}

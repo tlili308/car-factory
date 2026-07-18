@@ -1,0 +1,369 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Employés - Admin Car Factory{% endblock %}
+{% block content %}
+<div class="d-flex" style="min-height:100vh;">
+  <!-- Sidebar -->
+  <nav class="dashboard-sidebar d-none d-lg-flex flex-column" style="width:260px;min-height:100vh;background:linear-gradient(180deg,#0f172a,#1e3a5f);position:fixed;top:0;left:0;z-index:100;padding-top:4rem;">
+    <div class="px-3 py-3 border-bottom border-white border-opacity-10">
+      <div class="d-flex align-items-center gap-2">
+        <div class="rounded-circle bg-warning d-flex align-items-center justify-content-center" style="width:36px;height:36px;"><i class="bi bi-shield-check text-dark fw-bold"></i></div>
+        <div><div class="text-white fw-700 small">Administration</div><div class="text-warning" style="font-size:0.7rem;">Car Factory</div></div>
+      </div>
+    </div>
+    <div class="flex-grow-1 overflow-auto py-2">
+      <div class="px-3 py-1 text-secondary" style="font-size:0.65rem;letter-spacing:1px;text-transform:uppercase;">Principal</div>
+      <a href="/dashboard/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-grid"></i><span class="small">Tableau de bord</span></a>
+      <div class="px-3 py-1 text-secondary mt-2" style="font-size:0.65rem;letter-spacing:1px;text-transform:uppercase;">Gestion</div>
+      <a href="/dashboard/voitures/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-car-front"></i><span class="small">Voitures</span></a>
+      <a href="/dashboard/commandes/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-bag-check"></i><span class="small">Commandes</span></a>
+      <a href="/dashboard/locations/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-calendar-check"></i><span class="small">Locations</span></a>
+      <a href="/dashboard/reparations/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-tools"></i><span class="small">Réparations</span></a>
+      <a href="/dashboard/rendez-vous/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-calendar3"></i><span class="small">Rendez-vous</span></a>
+      <a href="/dashboard/accessoires/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-bag"></i><span class="small">Accessoires</span></a>
+      <a href="/dashboard/pieces/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-gear-wide"></i><span class="small">Pièces</span></a>
+      <div class="px-3 py-1 text-secondary mt-2" style="font-size:0.65rem;letter-spacing:1px;text-transform:uppercase;">Utilisateurs</div>
+      <a href="/dashboard/employes/" class="d-flex align-items-center gap-2 px-3 py-2 text-white text-decoration-none" style="background:rgba(245,166,35,0.15);border-left:3px solid var(--cf-gold);"><i class="bi bi-person-badge text-warning"></i><span class="small fw-600">Employés</span></a>
+      <a href="/dashboard/clients/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-people"></i><span class="small">Clients</span></a>
+      <div class="px-3 py-1 text-secondary mt-2" style="font-size:0.65rem;letter-spacing:1px;text-transform:uppercase;">Finances</div>
+      <a href="/dashboard/paiements/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-credit-card"></i><span class="small">Paiements</span></a>
+      <a href="/dashboard/avis/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-star"></i><span class="small">Avis</span></a>
+    </div>
+    <div class="px-3 py-3 border-top border-white border-opacity-10">
+      <a href="/dashboard/ajouter/" class="btn btn-warning w-100 fw-700 py-2" style="border-radius:12px;">
+        <i class="bi bi-plus-circle-fill me-2"></i>Ajouter un produit
+      </a>
+    </div>
+  </nav>
+  <!-- Main -->
+  <div class="flex-grow-1" style="margin-left:260px;">
+    <div style="background:linear-gradient(135deg,#0f172a,#1e3a5f);padding:2rem 2rem 1.5rem;">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h1 class="text-white fw-800 mb-0 h4"><i class="bi bi-person-badge me-2 text-warning"></i>Gestion des Employés</h1>
+          <p class="text-secondary mb-0 small">Créez et gérez les comptes employés</p>
+        </div>
+        <button class="btn btn-warning fw-600" onclick="EmpAdmin.openModal()"><i class="bi bi-plus-lg me-1"></i>Nouvel employé</button>
+      </div>
+    </div>
+    <div class="p-4">
+      <!-- Stats -->
+      <div class="row g-3 mb-4" id="empStats">
+        <div class="col-md-3"><div class="stat-card"><div class="stat-value" id="statTotal">-</div><div class="stat-label">Total employés</div></div></div>
+        <div class="col-md-3"><div class="stat-card"><div class="stat-value" id="statActive">-</div><div class="stat-label">Actifs</div></div></div>
+        <div class="col-md-3"><div class="stat-card"><div class="stat-value" id="statRepairs">-</div><div class="stat-label">Réparations actives</div></div></div>
+        <div class="col-md-3"><div class="stat-card"><div class="stat-value" id="statAppt">-</div><div class="stat-label">RDV aujourd'hui</div></div></div>
+      </div>
+      <!-- Toolbar -->
+      <div class="cf-form-card mb-3">
+        <div class="row g-2 align-items-center">
+          <div class="col-md-4"><input type="text" class="form-control cf-input" id="empSearch" placeholder="Rechercher un employé..."></div>
+          <div class="col-md-3">
+            <select class="form-select cf-input" id="empSpecFilter">
+              <option value="">Toutes spécialités</option>
+              <option value="mechanic">Mécanicien</option>
+              <option value="electrician">Électricien</option>
+              <option value="bodywork">Carrossier</option>
+              <option value="diagnostic">Diagnostic</option>
+              <option value="sales">Commercial</option>
+              <option value="other">Autre</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <select class="form-select cf-input" id="empActiveFilter">
+              <option value="">Tous les statuts</option>
+              <option value="true">Actifs</option>
+              <option value="false">Inactifs</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <button class="btn btn-outline-secondary w-100" onclick="EmpAdmin.load()"><i class="bi bi-search"></i></button>
+          </div>
+        </div>
+      </div>
+      <!-- Table -->
+      <div class="cf-form-card p-0 overflow-hidden">
+        <table class="table cf-table mb-0" id="empTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Employé</th>
+              <th>Spécialité</th>
+              <th>Téléphone</th>
+              <th>Salaire</th>
+              <th>Statut</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="empBody">
+            <tr><td colspan="7" class="text-center py-4"><div class="loading-spinner mx-auto" style="width:30px;height:30px;border-color:rgba(245,166,35,0.3);border-top-color:var(--cf-gold);"></div></td></tr>
+          </tbody>
+        </table>
+        <div id="empPagination" class="p-3"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Add/Edit Employee -->
+<div class="modal fade" id="empModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content" style="background:#1a2744;border:1px solid rgba(255,255,255,0.1);">
+      <div class="modal-header border-bottom border-white border-opacity-10">
+        <h5 class="modal-title text-white fw-700" id="empModalTitle">Nouvel employé</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="empId">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="cf-label">Prénom *</label>
+            <input type="text" class="form-control cf-input" id="empFirstName" required>
+          </div>
+          <div class="col-md-6">
+            <label class="cf-label">Nom *</label>
+            <input type="text" class="form-control cf-input" id="empLastName" required>
+          </div>
+          <div class="col-md-6">
+            <label class="cf-label">Email *</label>
+            <input type="email" class="form-control cf-input" id="empEmail" required>
+          </div>
+          <div class="col-md-6">
+            <label class="cf-label">Téléphone</label>
+            <input type="tel" class="form-control cf-input" id="empPhone">
+          </div>
+          <div class="col-md-6" id="empPasswordGroup">
+            <label class="cf-label">Mot de passe *</label>
+            <input type="password" class="form-control cf-input" id="empPassword">
+          </div>
+          <div class="col-md-6">
+            <label class="cf-label">Spécialité *</label>
+            <select class="form-select cf-input" id="empSpecialty">
+              <option value="mechanic">Mécanicien</option>
+              <option value="electrician">Électricien</option>
+              <option value="bodywork">Carrossier</option>
+              <option value="diagnostic">Diagnostic</option>
+              <option value="sales">Commercial</option>
+              <option value="other">Autre</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="cf-label">Date d'embauche</label>
+            <input type="date" class="form-control cf-input" id="empHireDate">
+          </div>
+          <div class="col-md-6">
+            <label class="cf-label">Salaire (TND/mois)</label>
+            <input type="number" class="form-control cf-input" id="empSalary" min="0" step="0.01">
+          </div>
+          <div class="col-md-6">
+            <label class="cf-label">Niveau d'expérience</label>
+            <select class="form-select cf-input" id="empLevel">
+              <option value="junior">Junior</option>
+              <option value="mid">Intermédiaire</option>
+              <option value="senior">Senior</option>
+              <option value="expert">Expert</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="cf-label">Bio / Notes</label>
+            <textarea class="form-control cf-input" id="empBio" rows="3"></textarea>
+          </div>
+          <div class="col-12">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="empIsActive" checked>
+              <label class="form-check-label text-secondary" for="empIsActive">Compte actif</label>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer border-top border-white border-opacity-10">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+        <button class="btn btn-warning fw-600" onclick="EmpAdmin.save()"><i class="bi bi-check-lg me-1"></i>Enregistrer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Employee Detail -->
+<div class="modal fade" id="empDetailModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content" style="background:#1a2744;border:1px solid rgba(255,255,255,0.1);">
+      <div class="modal-header border-bottom border-white border-opacity-10">
+        <h5 class="modal-title text-white fw-700">Profil Employé</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="empDetailBody">
+        <div class="text-center py-4"><div class="loading-spinner mx-auto" style="width:30px;height:30px;border-color:rgba(245,166,35,0.3);border-top-color:var(--cf-gold);"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (!Auth.isAuthenticated() || Auth.getUser()?.role !== 'admin') { window.location.href = '/connexion/'; return; }
+  EmpAdmin.init();
+});
+
+const EmpAdmin = {
+  page: 1,
+  filters: {},
+  async init() {
+    await this.loadStats();
+    await this.load();
+    let t;
+    document.getElementById('empSearch').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { this.filters.search = e.target.value; this.page=1; this.load(); }, 400); });
+    document.getElementById('empSpecFilter').addEventListener('change', e => { this.filters.specialty = e.target.value; this.page=1; this.load(); });
+    document.getElementById('empActiveFilter').addEventListener('change', e => { this.filters.is_active = e.target.value; this.page=1; this.load(); });
+    document.getElementById('empHireDate').value = new Date().toISOString().split('T')[0];
+  },
+  async loadStats() {
+    try {
+      const data = await API.get('/employees/stats/');
+      document.getElementById('statTotal').textContent = data.total ?? '-';
+      document.getElementById('statActive').textContent = data.active ?? '-';
+      document.getElementById('statRepairs').textContent = data.active_repairs ?? '-';
+      document.getElementById('statAppt').textContent = data.today_appointments ?? '-';
+    } catch {}
+  },
+  async load() {
+    const body = document.getElementById('empBody');
+    body.innerHTML = '<tr><td colspan="7" class="text-center py-4"><div class="loading-spinner mx-auto" style="width:30px;height:30px;border-color:rgba(245,166,35,0.3);border-top-color:var(--cf-gold);"></div></td></tr>';
+    try {
+      const data = await API.get('/employees/', { ...this.filters, page: this.page });
+      const rows = data.results || data;
+      if (!rows.length) { body.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">Aucun employé trouvé</td></tr>'; return; }
+      const specLabel = { mechanic:'Mécanicien', electrician:'Électricien', bodywork:'Carrossier', diagnostic:'Diagnostic', sales:'Commercial', other:'Autre' };
+      body.innerHTML = rows.map(e => `
+        <tr>
+          <td><span class="text-muted small">#${e.id}</span></td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <div class="rounded-circle bg-warning d-flex align-items-center justify-content-center" style="width:34px;height:34px;flex-shrink:0;"><span class="fw-700 text-dark small">${(e.full_name||'?')[0].toUpperCase()}</span></div>
+              <div>
+                <div class="fw-600 text-white small">${e.full_name || e.user?.full_name || 'N/A'}</div>
+                <div class="text-muted" style="font-size:0.72rem;">${e.email || e.user?.email || ''}</div>
+              </div>
+            </div>
+          </td>
+          <td><span class="badge bg-info bg-opacity-20 text-info border border-info border-opacity-25">${specLabel[e.specialty]||e.specialty||'-'}</span></td>
+          <td class="text-muted small">${e.phone || e.user?.phone || '-'}</td>
+          <td class="text-warning fw-600 small">${e.salary ? Number(e.salary).toLocaleString('fr-TN')+' TND' : '-'}</td>
+          <td><span class="status-badge status-${e.is_active||e.user?.is_active?'completed':'cancelled'}">${e.is_active||e.user?.is_active?'Actif':'Inactif'}</span></td>
+          <td>
+            <div class="d-flex gap-1">
+              <button class="btn btn-outline-info btn-sm" onclick="EmpAdmin.view(${e.id})" title="Voir profil"><i class="bi bi-eye"></i></button>
+              <button class="btn btn-outline-warning btn-sm" onclick="EmpAdmin.edit(${e.id})" title="Modifier"><i class="bi bi-pencil"></i></button>
+              <button class="btn btn-outline-danger btn-sm" onclick="EmpAdmin.remove(${e.id})" title="Supprimer"><i class="bi bi-trash"></i></button>
+            </div>
+          </td>
+        </tr>`).join('');
+      this.renderPagination(data);
+    } catch { body.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-danger">Erreur de chargement</td></tr>'; }
+  },
+  renderPagination(data) {
+    if (!data.count) return;
+    const total = Math.ceil(data.count / 20);
+    const el = document.getElementById('empPagination');
+    if (total <= 1) { el.innerHTML = ''; return; }
+    el.innerHTML = `<nav><ul class="pagination pagination-sm mb-0 justify-content-center">
+      <li class="page-item ${this.page===1?'disabled':''}"><a class="page-link cf-pagination" href="#" onclick="EmpAdmin.goPage(${this.page-1})">‹</a></li>
+      ${Array.from({length:Math.min(total,5)},(_,i)=>i+1).map(p=>`<li class="page-item ${p===this.page?'active':''}"><a class="page-link cf-pagination" href="#" onclick="EmpAdmin.goPage(${p})">${p}</a></li>`).join('')}
+      <li class="page-item ${this.page===total?'disabled':''}"><a class="page-link cf-pagination" href="#" onclick="EmpAdmin.goPage(${this.page+1})">›</a></li>
+    </ul></nav>`;
+  },
+  goPage(p) { this.page = p; this.load(); },
+  openModal(emp = null) {
+    document.getElementById('empId').value = '';
+    document.getElementById('empFirstName').value = '';
+    document.getElementById('empLastName').value = '';
+    document.getElementById('empEmail').value = '';
+    document.getElementById('empPhone').value = '';
+    document.getElementById('empPassword').value = '';
+    document.getElementById('empSpecialty').value = 'mechanic';
+    document.getElementById('empSalary').value = '';
+    document.getElementById('empBio').value = '';
+    document.getElementById('empIsActive').checked = true;
+    document.getElementById('empPasswordGroup').style.display = '';
+    document.getElementById('empModalTitle').textContent = 'Nouvel employé';
+    if (emp) {
+      document.getElementById('empModalTitle').textContent = 'Modifier employé';
+      document.getElementById('empId').value = emp.id;
+      document.getElementById('empFirstName').value = emp.user?.first_name || '';
+      document.getElementById('empLastName').value = emp.user?.last_name || '';
+      document.getElementById('empEmail').value = emp.user?.email || '';
+      document.getElementById('empPhone').value = emp.user?.phone || '';
+      document.getElementById('empSpecialty').value = emp.specialty || 'other';
+      document.getElementById('empSalary').value = emp.salary || '';
+      document.getElementById('empBio').value = emp.bio || '';
+      document.getElementById('empIsActive').checked = emp.user?.is_active ?? true;
+      document.getElementById('empPasswordGroup').style.display = 'none';
+    }
+    new bootstrap.Modal(document.getElementById('empModal')).show();
+  },
+  async edit(id) {
+    try {
+      const emp = await API.get(`/employees/${id}/`);
+      this.openModal(emp);
+    } catch { Toast.error('Erreur de chargement.'); }
+  },
+  async view(id) {
+    new bootstrap.Modal(document.getElementById('empDetailModal')).show();
+    const body = document.getElementById('empDetailBody');
+    try {
+      const e = await API.get(`/employees/${id}/`);
+      const specLabel = { mechanic:'Mécanicien', electrician:'Électricien', bodywork:'Carrossier', diagnostic:'Diagnostic', sales:'Commercial', other:'Autre' };
+      body.innerHTML = `
+        <div class="text-center mb-4">
+          <div class="rounded-circle bg-warning d-inline-flex align-items-center justify-content-center mb-2" style="width:64px;height:64px;"><span class="fw-700 text-dark fs-4">${(e.full_name||'?')[0]}</span></div>
+          <h5 class="text-white fw-700 mb-0">${e.full_name || 'N/A'}</h5>
+          <div class="text-warning small">${specLabel[e.specialty]||e.specialty||''}</div>
+        </div>
+        <div class="row g-3">
+          <div class="col-6"><div class="text-muted small">Email</div><div class="text-white small">${e.user?.email||'-'}</div></div>
+          <div class="col-6"><div class="text-muted small">Téléphone</div><div class="text-white small">${e.user?.phone||'-'}</div></div>
+          <div class="col-6"><div class="text-muted small">Date d'embauche</div><div class="text-white small">${e.hire_date||'-'}</div></div>
+          <div class="col-6"><div class="text-muted small">Niveau</div><div class="text-white small">${e.experience_level||'-'}</div></div>
+          <div class="col-6"><div class="text-muted small">Salaire</div><div class="text-warning fw-700 small">${e.salary?Number(e.salary).toLocaleString('fr-TN')+' TND':'-'}</div></div>
+          <div class="col-6"><div class="text-muted small">Statut</div><span class="status-badge status-${e.user?.is_active?'completed':'cancelled'}">${e.user?.is_active?'Actif':'Inactif'}</span></div>
+          ${e.bio?`<div class="col-12"><div class="text-muted small mb-1">Bio</div><div class="text-white small">${e.bio}</div></div>`:''}
+        </div>`;
+    } catch { body.innerHTML = '<div class="text-danger text-center py-3">Erreur de chargement.</div>'; }
+  },
+  async save() {
+    const id = document.getElementById('empId').value;
+    const payload = {
+      first_name: document.getElementById('empFirstName').value,
+      last_name: document.getElementById('empLastName').value,
+      email: document.getElementById('empEmail').value,
+      phone: document.getElementById('empPhone').value,
+      specialty: document.getElementById('empSpecialty').value,
+      hire_date: document.getElementById('empHireDate').value,
+      salary: document.getElementById('empSalary').value || null,
+      experience_level: document.getElementById('empLevel').value,
+      bio: document.getElementById('empBio').value,
+      is_active: document.getElementById('empIsActive').checked,
+    };
+    if (!id) payload.password = document.getElementById('empPassword').value;
+    try {
+      // Création via /employees/create/ (la route /employees/ est en lecture seule)
+      if (id) await API.patch(`/employees/${id}/`, payload);
+      else await API.post('/employees/create/', payload);
+      bootstrap.Modal.getInstance(document.getElementById('empModal')).hide();
+      Toast.success(id ? 'Employé mis à jour.' : 'Employé créé.');
+      this.load();
+      this.loadStats();
+    } catch (e) {
+      const msg = Object.values(e.data || {}).flat().join(' ');
+      Toast.error(msg || 'Erreur lors de l\'enregistrement.');
+    }
+  },
+  async remove(id) {
+    if (!confirm('Supprimer cet employé ?')) return;
+    try { await API.delete(`/employees/${id}/`); Toast.success('Supprimé.'); this.load(); this.loadStats(); }
+    catch { Toast.error('Erreur.'); }
+  }
+};
+</script>
+{% endblock %}

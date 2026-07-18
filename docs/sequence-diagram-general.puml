@@ -1,0 +1,72 @@
+@startuml Sequence_CarFactory
+title Diagramme de séquence (général) - Parcours type Client
+
+actor Client
+participant "Frontend\n(Bootstrap/JS)" as FE
+participant "API REST\n(Django + DRF)" as API
+participant "Auth (JWT)" as Auth
+database "PostgreSQL" as DB
+participant "Redis / Celery" as Queue
+participant "Stripe" as Stripe
+participant "WebSocket\n(Channels)" as WS
+participant "Service Email" as Mail
+
+== 1. Authentification ==
+Client -> FE : Saisir email / mot de passe
+FE -> API : POST /api/v1/auth/login/
+API -> Auth : Vérifier credentials
+Auth -> DB : SELECT user
+DB --> Auth : user
+Auth --> API : access_token + refresh_token
+API --> FE : 200 OK (JWT)
+FE --> Client : Redirection accueil
+
+== 2. Consultation catalogue ==
+Client -> FE : Parcourir voitures (filtres)
+FE -> API : GET /api/v1/cars/?brand=...
+API -> DB : SELECT cars WHERE ...
+DB --> API : liste voitures
+API --> FE : 200 OK (JSON)
+FE --> Client : Affichage catalogue
+
+== 3. Ajout au panier ==
+Client -> FE : Ajouter voiture/accessoire
+FE -> API : POST /api/v1/orders/cart/ (Bearer JWT)
+API -> DB : INSERT CartItem
+DB --> API : ok
+API --> FE : 201 Created
+FE --> Client : Panier mis à jour
+
+== 4. Commande & Paiement ==
+Client -> FE : Valider commande
+FE -> API : POST /api/v1/orders/checkout/
+API -> DB : Créer Order (status=PENDING)
+API -> Stripe : Créer paiement
+Stripe --> API : payment_intent
+API --> FE : URL paiement
+FE -> Stripe : Redirection / saisie carte
+Stripe --> API : Webhook payment_succeeded
+API -> DB : Order.status = PAID + Payment
+API -> Queue : Tâche async (facture PDF + email)
+Queue -> Mail : Envoi facture
+Queue -> WS : push Notification
+WS --> FE : Notification temps réel
+FE --> Client : "Commande confirmée"
+
+== 5. Demande de réparation ==
+Client -> FE : Formulaire réparation
+FE -> API : POST /api/v1/repairs/
+API -> DB : INSERT Repair (status=REQUESTED)
+API -> Queue : Notifier admin/employé
+Queue -> WS : push notification employé
+API --> FE : 201 Created
+FE --> Client : "Demande enregistrée"
+
+== 6. Suivi temps réel ==
+Client -> FE : Ouvrir suivi réparation
+FE -> WS : Connexion /ws/notifications/
+note over WS : Employé met à jour statut → Repair.status = IN_PROGRESS
+WS --> FE : event {repair_id, status}
+FE --> Client : Mise à jour live du statut
+
+@enduml

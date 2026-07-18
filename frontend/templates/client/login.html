@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Connexion - Car Factory{% endblock %}
+{% block content %}
+<div class="auth-page">
+  <div class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-lg-5 col-md-7">
+        <div class="text-center mb-4">
+          <a href="/" class="d-inline-flex align-items-center gap-2 text-decoration-none mb-4">
+            <div class="brand-icon"><i class="bi bi-car-front-fill"></i></div>
+            <span style="font-size:1.4rem;font-weight:800;color:#fff;">Car<span class="text-warning">Factory</span></span>
+          </a>
+        </div>
+        <div class="auth-card">
+          <h2 class="fw-800 text-center mb-1" style="color:#0f172a;">Bon retour !</h2>
+          <p class="text-muted text-center mb-4 small">Connectez-vous à votre espace</p>
+
+          <div id="loginError" class="alert alert-danger d-none small py-2"></div>
+
+          <form id="loginForm" novalidate>
+            <div class="mb-3">
+              <label class="cf-label">Identifiant ou email</label>
+              <div class="input-group">
+                <span class="input-group-text bg-white"><i class="bi bi-person text-muted"></i></span>
+                <input type="text" class="form-control cf-input border-start-0" id="loginUsername"
+                  placeholder="identifiant ou email" required autocomplete="username">
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="cf-label">Mot de passe</label>
+              <div class="input-group">
+                <span class="input-group-text bg-white"><i class="bi bi-lock text-muted"></i></span>
+                <input type="password" class="form-control cf-input border-start-0 border-end-0" id="loginPassword"
+                  placeholder="••••••••" required autocomplete="current-password">
+                <button type="button" class="input-group-text bg-white border-start-0" id="togglePassword">
+                  <i class="bi bi-eye text-muted"></i>
+                </button>
+              </div>
+            </div>
+            <div class="form-check mb-4">
+              <input class="form-check-input" type="checkbox" id="rememberMe">
+              <label class="form-check-label small text-muted" for="rememberMe">Se souvenir de moi</label>
+            </div>
+            <button type="submit" class="cf-btn-primary w-100 py-2 d-flex align-items-center justify-content-center gap-2" id="loginBtn">
+              <i class="bi bi-box-arrow-in-right"></i> Connexion
+            </button>
+          </form>
+
+          <div class="cf-divider"></div>
+          <p class="text-center text-muted small mb-0">
+            Pas encore de compte ?
+            <a href="/inscription/" class="text-warning fw-600 text-decoration-none">S'inscrire gratuitement</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('togglePassword').addEventListener('click', function() {
+  const pwd = document.getElementById('loginPassword');
+  const icon = this.querySelector('i');
+  if (pwd.type === 'password') { pwd.type = 'text'; icon.className = 'bi bi-eye-slash text-muted'; }
+  else { pwd.type = 'password'; icon.className = 'bi bi-eye text-muted'; }
+});
+
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('loginBtn');
+  const errEl = document.getElementById('loginError');
+  errEl.classList.add('d-none');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loading-spinner me-2"></span>Connexion...';
+  try {
+    const data = await API.post('/auth/login/', {
+      username: document.getElementById('loginUsername').value.trim(),
+      password: document.getElementById('loginPassword').value,
+    });
+    Auth.save({ access: data.access, refresh: data.refresh }, data.user);
+    Toast.success(`Bienvenue, ${data.user.first_name || data.user.username} !`);
+    const next = new URLSearchParams(window.location.search).get('next');
+    // Admin -> dashboard, employé -> espace atelier, client -> accueil
+    const role = data.user.role;
+    const defaultUrl = role === 'admin' ? '/dashboard/'
+                     : role === 'employee' ? '/espace-employe/'
+                     : '/';
+    setTimeout(() => window.location.href = next || defaultUrl, 800);
+  } catch (err) {
+    const msg = err.data?.detail || err.data?.non_field_errors?.[0] || 'Identifiants incorrects.';
+    errEl.textContent = msg;
+    errEl.classList.remove('d-none');
+    btn.disabled = false;
+    btn.innerHTML = '<i class="bi bi-box-arrow-in-right"></i> Connexion';
+  }
+});
+</script>
+{% endblock %}

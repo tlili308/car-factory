@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Accessoires Auto - Car Factory{% endblock %}
+{% block content %}
+<div style="background:linear-gradient(135deg,#0f172a,#1e3a5f);padding:3rem 0 2rem;">
+  <div class="container-xl">
+    <h1 class="text-white fw-800 mb-1"><i class="bi bi-bag me-2 text-warning"></i>Accessoires Automobile</h1>
+    <p class="text-secondary mb-0">Personnalisez et équipez votre véhicule</p>
+  </div>
+</div>
+<div class="container-xl py-4">
+  <div class="row g-4">
+    <div class="col-lg-3">
+      <div class="cf-filter-card">
+        <h6 class="fw-700 mb-3">Catégories</h6>
+        <div id="categoryList" class="d-flex flex-column gap-1"></div>
+        <hr>
+        <h6 class="fw-700 mb-2">Recherche</h6>
+        <input type="text" class="form-control cf-input" id="accSearch" placeholder="Nom, référence...">
+        <hr>
+        <h6 class="fw-700 mb-2">Prix max (TND)</h6>
+        <input type="range" class="form-range" id="accMaxPrice" min="0" max="1000" step="10" value="1000">
+        <div class="text-warning small fw-600" id="accPriceDisplay">Jusqu'à 1 000 TND</div>
+      </div>
+    </div>
+    <div class="col-lg-9">
+      <div class="row g-3" id="accGrid">
+        <div class="col-12 text-center py-5"><div class="loading-spinner mx-auto" style="width:40px;height:40px;border-color:rgba(245,166,35,0.3);border-top-color:var(--cf-gold);"></div></div>
+      </div>
+      <div id="accPagination" class="mt-3"></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+const AccStore = {
+  page: 1, filters: {},
+  async init() {
+    await this.loadCategories();
+    this.loadItems();
+    this.bindFilters();
+  },
+  async loadCategories() {
+    try {
+      const data = await API.get('/accessories/categories/');
+      const el = document.getElementById('categoryList');
+      const cats = data.results || data;
+      el.innerHTML = `<button class="btn btn-warning btn-sm text-start" onclick="AccStore.filterCat('')">Toutes</button>` +
+        cats.map(c => `<button class="btn btn-outline-secondary btn-sm text-start" onclick="AccStore.filterCat(${c.id})">${c.name}</button>`).join('');
+    } catch {}
+  },
+  filterCat(id) { this.filters.category = id || undefined; this.page = 1; this.loadItems(); },
+  bindFilters() {
+    let t;
+    document.getElementById('accSearch').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { this.filters.search = e.target.value; this.page=1; this.loadItems(); }, 400); });
+    document.getElementById('accMaxPrice').addEventListener('input', e => {
+      document.getElementById('accPriceDisplay').textContent = `Jusqu'à ${Number(e.target.value).toLocaleString()} TND`;
+      this.filters.price_max = e.target.value; this.page=1; this.loadItems();
+    });
+  },
+  async loadItems() {
+    const el = document.getElementById('accGrid');
+    el.style.opacity = '0.5';
+    try {
+      const data = await API.get('/accessories/', { ...this.filters, page: this.page });
+      el.style.opacity = '1';
+      if (!data.results?.length) { el.innerHTML = '<div class="col-12 text-center text-muted py-4">Aucun accessoire trouvé.</div>'; return; }
+      el.innerHTML = data.results.map(a => `
+        <div class="col-md-6 col-xl-4">
+          <div class="car-card">
+            <div class="car-card-img" style="height:180px;">
+              <img src="${a.image || '/static/images/accessory-placeholder.jpg'}" alt="${a.name}" style="width:100%;height:100%;object-fit:cover;" onerror="this.src='/static/images/accessory-placeholder.jpg'">
+              ${a.is_out_of_stock ? '<div style="position:absolute;inset:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;"><span class="badge bg-danger fs-6">Épuisé</span></div>' : ''}
+              ${a.is_low_stock && !a.is_out_of_stock ? '<span style="position:absolute;top:10px;right:10px;" class="badge bg-warning">Stock limité</span>' : ''}
+            </div>
+            <div class="car-card-body">
+              <div class="car-brand">${a.category_name}</div>
+              <h3 class="car-name" style="font-size:0.95rem;">${a.name}</h3>
+              <div class="text-muted small mb-3">${a.brand ? 'Marque: '+a.brand : ''} ${a.reference ? '· Réf: '+a.reference : ''}</div>
+              <div class="d-flex justify-content-between align-items-center">
+                <div class="car-price" style="font-size:1.2rem;">${Number(a.price).toLocaleString('fr-TN')} TND</div>
+                <button class="btn btn-warning btn-sm cf-client-only" ${a.is_out_of_stock?'disabled':''} onclick="Cart.addItem('accessory',${a.id})">
+                  <i class="bi bi-cart-plus"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>`).join('');
+    } catch { el.style.opacity='1'; Toast.error('Erreur.'); }
+  }
+};
+document.addEventListener('DOMContentLoaded', () => AccStore.init());
+</script>
+{% endblock %}

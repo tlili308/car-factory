@@ -1,0 +1,284 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Réparation Automobile - Car Factory{% endblock %}
+{% block content %}
+<div style="background:linear-gradient(135deg,#0f172a,#1e3a5f);padding:3rem 0 2rem;">
+  <div class="container-xl">
+    <h1 class="text-white fw-800 mb-1"><i class="bi bi-tools me-2 text-warning"></i>Réparation &amp; rendez-vous</h1>
+    <p class="text-secondary mb-0">Demande de réparation, mécanicien dédié et créneau de dépôt en une seule étape</p>
+  </div>
+</div>
+<div class="container-xl py-4">
+
+  <!-- ── Panneau GESTION (personnel uniquement) ── -->
+  <div class="cf-staff-only">
+    <div class="cf-form-card">
+      <h5 class="fw-700 mb-1"><i class="bi bi-shield-lock me-2 text-warning"></i>Espace gestion</h5>
+      <p class="text-muted mb-4">La demande de réparation est réservée aux clients. Accédez à vos outils de gestion :</p>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <a id="staffManageRepairs" href="/dashboard/reparations/" class="cf-manage-card">
+            <div class="cf-manage-icon" style="background:rgba(245,166,35,.12);color:#e09410;"><i class="bi bi-tools"></i></div>
+            <div><h6 class="fw-700 mb-0">Gérer les réparations</h6><span class="text-muted small">Suivi et changement de statut</span></div>
+            <i class="bi bi-arrow-right ms-auto text-muted"></i>
+          </a>
+        </div>
+        <div class="col-md-6">
+          <a id="staffManageAppts" href="/dashboard/rendez-vous/" class="cf-manage-card">
+            <div class="cf-manage-icon" style="background:rgba(34,211,238,.12);color:#0891b2;"><i class="bi bi-calendar3"></i></div>
+            <div><h6 class="fw-700 mb-0">Gérer les rendez-vous</h6><span class="text-muted small">Consulter et faire avancer les rendez-vous</span></div>
+            <i class="bi bi-arrow-right ms-auto text-muted"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 cf-client-only">
+    <div class="col-lg-8">
+      <div class="cf-form-card mb-4">
+        <h5 class="fw-700 mb-4">Demande de réparation &amp; RDV</h5>
+        <div id="repairError" class="alert alert-danger d-none small py-2"></div>
+        <form id="repairForm">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="cf-label">Type de réparation *</label>
+              <select class="form-select cf-input" id="repairCategory" required>
+                <option value="">Sélectionner</option>
+              </select>
+            </div>
+            <div class="col-md-6" id="mechanicAssignBox" style="display:none;">
+              <label class="cf-label">Mécanicien assigné</label>
+              <div class="form-control cf-input bg-light d-flex align-items-center gap-2" style="pointer-events:none;min-height:42px;">
+                <i class="bi bi-person-badge text-warning"></i>
+                <span id="assignedMechanicName">—</span>
+              </div>
+              <div class="form-text text-muted">Assigné automatiquement selon le type de réparation.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="cf-label">Priorité</label>
+              <select class="form-select cf-input" id="repairPriority">
+                <option value="low">Faible – Pas urgent</option>
+                <option value="normal" selected>Normale</option>
+                <option value="high">Haute – Dans la semaine</option>
+                <option value="urgent">Urgente – Dès que possible</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="cf-label">Marque du véhicule *</label>
+              <input type="text" class="form-control cf-input" id="repairBrand" placeholder="Ex: Renault" required>
+            </div>
+            <div class="col-md-4">
+              <label class="cf-label">Modèle *</label>
+              <input type="text" class="form-control cf-input" id="repairModel" placeholder="Ex: Clio" required>
+            </div>
+            <div class="col-md-4">
+              <label class="cf-label">Année</label>
+              <input type="number" class="form-control cf-input" id="repairYear" placeholder="Ex: 2019" min="1990" max="2030">
+            </div>
+            <div class="col-md-6">
+              <label class="cf-label">Immatriculation</label>
+              <input type="text" class="form-control cf-input" id="repairReg" placeholder="AA-123-BB">
+            </div>
+            <div class="col-md-6">
+              <label class="cf-label">Kilométrage</label>
+              <input type="number" class="form-control cf-input" id="repairKm" placeholder="km">
+            </div>
+            <div class="col-12">
+              <label class="cf-label">Description du problème *</label>
+              <textarea class="form-control cf-input" id="repairDesc" rows="5" placeholder="Décrivez le problème le plus précisément possible..." required></textarea>
+            </div>
+            <div class="col-12">
+              <label class="cf-label">Notes supplémentaires</label>
+              <textarea class="form-control cf-input" id="repairNotes" rows="2" placeholder="Informations complémentaires..."></textarea>
+            </div>
+            <div class="col-12">
+              <hr class="my-1">
+              <h6 class="fw-700 mb-3"><i class="bi bi-calendar-check me-2 text-warning"></i>Rendez-vous pour déposer le véhicule</h6>
+            </div>
+            <div class="col-md-6">
+              <label class="cf-label">Date souhaitée *</label>
+              <input type="date" class="form-control cf-input" id="repairApptDate" required>
+            </div>
+            <div class="col-md-6">
+              <label class="cf-label">Heure *</label>
+              <select class="form-select cf-input" id="repairApptTime" required>
+                <option value="">Choisir une heure</option>
+                <option value="08:00">08:00</option>
+                <option value="08:30">08:30</option>
+                <option value="09:00">09:00</option>
+                <option value="09:30">09:30</option>
+                <option value="10:00">10:00</option>
+                <option value="10:30">10:30</option>
+                <option value="11:00">11:00</option>
+                <option value="11:30">11:30</option>
+                <option value="14:00">14:00</option>
+                <option value="14:30">14:30</option>
+                <option value="15:00">15:00</option>
+                <option value="15:30">15:30</option>
+                <option value="16:00">16:00</option>
+                <option value="16:30">16:30</option>
+                <option value="17:00">17:00</option>
+                <option value="17:30">17:30</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <div class="form-text text-muted">Le rendez-vous sera planifié avec le mécanicien assigné à votre type de réparation.</div>
+            </div>
+          </div>
+          <div class="mt-4">
+            <button type="submit" class="cf-btn-primary px-5 py-2" id="repairBtn">
+              <i class="bi bi-send me-2"></i>Envoyer la demande et confirmer le RDV
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Categories -->
+      <div class="cf-form-card">
+        <h5 class="fw-700 mb-3">Nos prestations</h5>
+        <div class="row g-3" id="repairCategories">
+          <div class="col-12 text-center"><div class="loading-spinner mx-auto" style="width:28px;height:28px;border-color:rgba(245,166,35,0.3);border-top-color:var(--cf-gold);"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="cf-form-card mb-3">
+        <h6 class="fw-700 mb-3 text-warning"><i class="bi bi-clock me-2"></i>Suivi en temps réel</h6>
+        <p class="text-muted small">Suivez l'avancement de votre réparation directement depuis votre espace client. Notifications automatiques à chaque étape.</p>
+        <div class="d-flex flex-column gap-2">
+          <div class="d-flex gap-2 align-items-center p-2 rounded-xl" style="background:#f8fafc;">
+            <div style="width:28px;height:28px;border-radius:50%;background:#dcfce7;display:flex;align-items:center;justify-content:center;"><i class="bi bi-check text-success small"></i></div>
+            <span class="small">Réception du véhicule</span>
+          </div>
+          <div class="d-flex gap-2 align-items-center p-2 rounded-xl" style="background:#f8fafc;">
+            <div style="width:28px;height:28px;border-radius:50%;background:#dbeafe;display:flex;align-items:center;justify-content:center;"><i class="bi bi-search text-primary small"></i></div>
+            <span class="small">Diagnostic</span>
+          </div>
+          <div class="d-flex gap-2 align-items-center p-2 rounded-xl" style="background:#f8fafc;">
+            <div style="width:28px;height:28px;border-radius:50%;background:#fef3c7;display:flex;align-items:center;justify-content:center;"><i class="bi bi-tools text-warning small"></i></div>
+            <span class="small">Réparation en cours</span>
+          </div>
+          <div class="d-flex gap-2 align-items-center p-2 rounded-xl" style="background:#f8fafc;">
+            <div style="width:28px;height:28px;border-radius:50%;background:#dcfce7;display:flex;align-items:center;justify-content:center;"><i class="bi bi-car-front text-success small"></i></div>
+            <span class="small">Véhicule prêt</span>
+          </div>
+        </div>
+      </div>
+      <div class="cf-form-card">
+        <h6 class="fw-700 mb-3"><i class="bi bi-shield-check me-2 text-success"></i>Garanties</h6>
+        <ul class="list-unstyled mb-0">
+          <li class="d-flex gap-2 mb-2 small"><i class="bi bi-check-circle-fill text-success"></i>Devis gratuit et sans engagement</li>
+          <li class="d-flex gap-2 mb-2 small"><i class="bi bi-check-circle-fill text-success"></i>Garantie pièces et main-d'œuvre 3 mois</li>
+          <li class="d-flex gap-2 mb-2 small"><i class="bi bi-check-circle-fill text-success"></i>Techniciens certifiés constructeur</li>
+          <li class="d-flex gap-2 small"><i class="bi bi-check-circle-fill text-success"></i>Véhicule de prêt disponible</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  // Personnel : afficher la gestion, pas le formulaire de demande
+  const me = Auth.getUser();
+  if (me && (me.role === 'admin' || me.role === 'employee')) {
+    const isAdmin = me.role === 'admin';
+    const r = document.getElementById('staffManageRepairs');
+    const a = document.getElementById('staffManageAppts');
+    if (r) r.href = isAdmin ? '/dashboard/reparations/' : '/espace-employe/';
+    if (a) a.href = isAdmin ? '/dashboard/rendez-vous/' : '/espace-employe/';
+    return;
+  }
+
+  // Load categories
+  const categoriesById = {};
+  try {
+    const cats = await API.get('/repairs/categories/');
+    const sel = document.getElementById('repairCategory');
+    const grid = document.getElementById('repairCategories');
+    const results = cats.results || cats;
+    results.forEach(c => {
+      categoriesById[c.id] = c;
+      sel.innerHTML += `<option value="${c.id}">${c.name}</option>`;
+    });
+    grid.innerHTML = results.map(c => `
+      <div class="col-md-6">
+        <div class="d-flex gap-3 p-3 rounded-xl border bg-white align-items-start">
+          <div style="width:40px;height:40px;border-radius:10px;background:rgba(245,166,35,0.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <i class="bi bi-tools text-warning"></i>
+          </div>
+          <div>
+            <div class="fw-600 small">${c.name}</div>
+            <div class="text-muted" style="font-size:0.75rem;">À partir de ${Number(c.base_price).toLocaleString('fr-TN')} TND</div>
+            ${c.mechanic_name ? `<div class="text-muted" style="font-size:0.72rem;"><i class="bi bi-person-badge me-1"></i>${c.mechanic_name}</div>` : ''}
+          </div>
+        </div>
+      </div>`).join('');
+
+    sel.addEventListener('change', function() {
+      const cat = categoriesById[this.value];
+      const box = document.getElementById('mechanicAssignBox');
+      const nameEl = document.getElementById('assignedMechanicName');
+      if (cat?.mechanic_name) {
+        nameEl.textContent = cat.mechanic_specialty
+          ? `${cat.mechanic_name} — ${cat.mechanic_specialty}`
+          : cat.mechanic_name;
+        box.style.display = '';
+      } else {
+        box.style.display = 'none';
+      }
+    });
+  } catch { document.getElementById('repairCategories').innerHTML = '<p class="text-muted small">Chargement des catégories...</p>'; }
+
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  document.getElementById('repairApptDate').min = tomorrow.toISOString().split('T')[0];
+
+  const params = new URLSearchParams(window.location.search);
+  const preCategory = params.get('category');
+  if (preCategory) {
+    document.getElementById('repairCategory').value = preCategory;
+    document.getElementById('repairCategory').dispatchEvent(new Event('change'));
+  }
+
+  document.getElementById('repairForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!Auth.isAuthenticated()) { window.location.href = '/connexion/?next=/reparation/'; return; }
+    const btn = document.getElementById('repairBtn');
+    btn.disabled = true; btn.innerHTML = '<span class="loading-spinner me-2"></span>Envoi...';
+    try {
+      const r = await API.post('/repairs/', {
+        category: document.getElementById('repairCategory').value || null,
+        priority: document.getElementById('repairPriority').value,
+        client_car_brand: document.getElementById('repairBrand').value,
+        client_car_model: document.getElementById('repairModel').value,
+        client_car_year: parseInt(document.getElementById('repairYear').value) || null,
+        client_car_registration: document.getElementById('repairReg').value,
+        client_car_mileage: parseInt(document.getElementById('repairKm').value) || null,
+        description: document.getElementById('repairDesc').value,
+        notes: document.getElementById('repairNotes').value,
+        appointment_date: document.getElementById('repairApptDate').value,
+        appointment_time: document.getElementById('repairApptTime').value,
+      });
+      const apptDate = r.appointment_date_display
+        ? new Date(r.appointment_date_display).toLocaleDateString('fr-TN')
+        : null;
+      const apptTime = r.appointment_time_display ? String(r.appointment_time_display).slice(0, 5) : null;
+      let msg = 'Demande envoyée !';
+      if (r.employee_name) msg += ` Mécanicien : ${r.employee_name}.`;
+      if (apptDate && apptTime) msg += ` RDV le ${apptDate} à ${apptTime}.`;
+      Toast.success(msg);
+      setTimeout(() => window.location.href = `/mes-reparations/${r.id}/`, 2000);
+    } catch (err) {
+      const msg = Object.values(err.data || {}).flat().join(' ') || 'Erreur lors de l\'envoi.';
+      document.getElementById('repairError').textContent = msg;
+      document.getElementById('repairError').classList.remove('d-none');
+      btn.disabled = false; btn.innerHTML = '<i class="bi bi-send me-2"></i>Envoyer la demande et confirmer le RDV';
+    }
+  });
+});
+</script>
+{% endblock %}

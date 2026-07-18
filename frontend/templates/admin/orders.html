@@ -1,0 +1,211 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Commandes - Admin Car Factory{% endblock %}
+{% block content %}
+<div class="d-flex" style="min-height:100vh;">
+  <nav class="d-none d-lg-flex flex-column" style="width:260px;min-height:100vh;background:linear-gradient(180deg,#0f172a,#1e3a5f);position:fixed;top:0;left:0;z-index:100;padding-top:4rem;">
+    <div class="px-3 py-3 border-bottom border-white border-opacity-10">
+      <div class="d-flex align-items-center gap-2">
+        <div class="rounded-circle bg-warning d-flex align-items-center justify-content-center" style="width:36px;height:36px;"><i class="bi bi-shield-check text-dark fw-bold"></i></div>
+        <div><div class="text-white fw-700 small">Administration</div><div class="text-warning" style="font-size:0.7rem;">Car Factory</div></div>
+      </div>
+    </div>
+    <div class="flex-grow-1 py-2">
+      <a href="/dashboard/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-grid"></i><span class="small">Tableau de bord</span></a>
+      <a href="/dashboard/voitures/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-car-front"></i><span class="small">Voitures</span></a>
+      <a href="/dashboard/commandes/" class="d-flex align-items-center gap-2 px-3 py-2 text-white text-decoration-none" style="background:rgba(245,166,35,0.15);border-left:3px solid var(--cf-gold);"><i class="bi bi-bag-check text-warning"></i><span class="small fw-600">Commandes</span></a>
+      <a href="/dashboard/locations/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-calendar-check"></i><span class="small">Locations</span></a>
+      <a href="/dashboard/reparations/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-tools"></i><span class="small">Réparations</span></a>
+      <a href="/dashboard/rendez-vous/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-calendar3"></i><span class="small">Rendez-vous</span></a>
+      <a href="/dashboard/accessoires/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-bag"></i><span class="small">Accessoires</span></a>
+      <a href="/dashboard/pieces/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-gear-wide"></i><span class="small">Pièces</span></a>
+      <a href="/dashboard/employes/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-person-badge"></i><span class="small">Employés</span></a>
+      <a href="/dashboard/clients/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-people"></i><span class="small">Clients</span></a>
+      <a href="/dashboard/paiements/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-credit-card"></i><span class="small">Paiements</span></a>
+      <a href="/dashboard/avis/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-star"></i><span class="small">Avis</span></a>
+    </div>
+    <div class="px-3 py-3 border-top border-white border-opacity-10">
+      <a href="/dashboard/ajouter/" class="btn btn-warning w-100 fw-700 py-2" style="border-radius:12px;">
+        <i class="bi bi-plus-circle-fill me-2"></i>Ajouter un produit
+      </a>
+    </div>
+  </nav>
+  <div class="flex-grow-1" style="margin-left:260px;">
+    <div style="background:linear-gradient(135deg,#0f172a,#1e3a5f);padding:2rem 2rem 1.5rem;">
+      <h1 class="text-white fw-800 mb-0 h4"><i class="bi bi-bag-check me-2 text-warning"></i>Gestion des Commandes</h1>
+      <p class="text-secondary mb-0 small">Suivi de toutes les commandes</p>
+    </div>
+    <div class="p-4">
+      <div class="row g-3 mb-4">
+        <div class="col-md-3"><div class="stat-card"><div class="stat-value" id="oStatTotal">-</div><div class="stat-label">Total commandes</div></div></div>
+        <div class="col-md-3"><div class="stat-card"><div class="stat-value text-warning" id="oStatPending">-</div><div class="stat-label">En attente</div></div></div>
+        <div class="col-md-3"><div class="stat-card"><div class="stat-value text-success" id="oStatCompleted">-</div><div class="stat-label">Complétées</div></div></div>
+        <div class="col-md-3"><div class="stat-card"><div class="stat-value text-warning" id="oStatRevenue">-</div><div class="stat-label">CA du mois</div></div></div>
+      </div>
+      <div class="cf-form-card mb-3">
+        <div class="row g-2">
+          <div class="col-md-4"><input type="text" class="form-control cf-input" id="oSearch" placeholder="N° commande, client..."></div>
+          <div class="col-md-3">
+            <select class="form-select cf-input" id="oStatusFilter">
+              <option value="">Tous statuts</option>
+              <option value="pending">En attente</option>
+              <option value="confirmed">Confirmée</option>
+              <option value="processing">En traitement</option>
+              <option value="shipped">Expédiée</option>
+              <option value="delivered">Livrée</option>
+              <option value="cancelled">Annulée</option>
+              <option value="refunded">Remboursée</option>
+            </select>
+          </div>
+          <div class="col-md-2"><input type="date" class="form-control cf-input" id="oDateFrom" placeholder="Du"></div>
+          <div class="col-md-2"><input type="date" class="form-control cf-input" id="oDateTo" placeholder="Au"></div>
+          <div class="col-md-1"><button class="btn btn-outline-secondary w-100" onclick="OrderAdmin.load()"><i class="bi bi-search"></i></button></div>
+        </div>
+      </div>
+      <div class="cf-form-card p-0 overflow-hidden">
+        <table class="table cf-table mb-0">
+          <thead>
+            <tr><th>N° Commande</th><th>Client</th><th>Articles</th><th>Total</th><th>Statut</th><th>Date</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="orderBody">
+            <tr><td colspan="7" class="text-center py-4"><div class="loading-spinner mx-auto" style="width:30px;height:30px;border-color:rgba(245,166,35,0.3);border-top-color:var(--cf-gold);"></div></td></tr>
+          </tbody>
+        </table>
+        <div id="orderPagination" class="p-3"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Order Detail Modal -->
+<div class="modal fade" id="orderModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content" style="background:#1a2744;border:1px solid rgba(255,255,255,0.1);">
+      <div class="modal-header border-bottom border-white border-opacity-10">
+        <h5 class="modal-title text-white fw-700">Commande <span id="orderModalNum"></span></h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="orderModalBody"></div>
+      <div class="modal-footer border-top border-white border-opacity-10">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Fermer</button>
+        <button class="btn btn-warning fw-600" onclick="OrderAdmin.saveStatus()">Mettre à jour statut</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (!Auth.isAuthenticated() || Auth.getUser()?.role !== 'admin') { window.location.href = '/connexion/'; return; }
+  OrderAdmin.init();
+});
+
+const OrderAdmin = {
+  page: 1, filters: {}, currentId: null,
+  async init() {
+    await this.loadStats();
+    this.load();
+    let t;
+    document.getElementById('oSearch').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { this.filters.search = e.target.value; this.page=1; this.load(); }, 400); });
+    document.getElementById('oStatusFilter').addEventListener('change', e => { this.filters.status = e.target.value; this.page=1; this.load(); });
+    document.getElementById('oDateFrom').addEventListener('change', e => { this.filters.created_after = e.target.value; this.page=1; this.load(); });
+    document.getElementById('oDateTo').addEventListener('change', e => { this.filters.created_before = e.target.value; this.page=1; this.load(); });
+  },
+  async loadStats() {
+    try {
+      const data = await API.get('/orders/stats/');
+      document.getElementById('oStatTotal').textContent = data.total ?? '-';
+      document.getElementById('oStatPending').textContent = data.pending ?? '-';
+      document.getElementById('oStatCompleted').textContent = data.completed ?? '-';
+      document.getElementById('oStatRevenue').textContent = data.monthly_revenue ? Number(data.monthly_revenue).toLocaleString('fr-TN')+' TND' : '-';
+    } catch {}
+  },
+  async load() {
+    const body = document.getElementById('orderBody');
+    body.innerHTML = '<tr><td colspan="7" class="text-center py-4"><div class="loading-spinner mx-auto" style="width:30px;height:30px;border-color:rgba(245,166,35,0.3);border-top-color:var(--cf-gold);"></div></td></tr>';
+    try {
+      const data = await API.get('/orders/', { ...this.filters, page: this.page, ordering: '-created_at' });
+      const rows = data.results || data;
+      if (!rows.length) { body.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">Aucune commande trouvée</td></tr>'; return; }
+      const stCls = { pending:'pending', confirmed:'active', processing:'active', shipped:'active', delivered:'completed', cancelled:'cancelled', refunded:'cancelled' };
+      body.innerHTML = rows.map(o => `
+        <tr>
+          <td><span class="text-warning fw-600 small">${o.order_number}</span></td>
+          <td>
+            <div class="fw-600 text-white small">${o.user_name || o.user?.full_name || 'N/A'}</div>
+            <div class="text-muted" style="font-size:0.72rem;">${o.user?.email || ''}</div>
+          </td>
+          <td><span class="badge bg-secondary bg-opacity-30 text-white">${o.items_count ?? o.items?.length ?? 0} article(s)</span></td>
+          <td class="text-warning fw-700 small">${Number(o.total_price||0).toLocaleString('fr-TN')} TND</td>
+          <td><span class="status-badge status-${stCls[o.status]||'pending'}">${o.status_display||o.status}</span></td>
+          <td class="text-muted small">${new Date(o.created_at).toLocaleDateString('fr-TN')}</td>
+          <td><button class="btn btn-outline-warning btn-sm" onclick="OrderAdmin.view(${o.id},'${o.order_number}')"><i class="bi bi-eye"></i></button></td>
+        </tr>`).join('');
+      this.renderPagination(data);
+    } catch { body.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-danger">Erreur de chargement</td></tr>'; }
+  },
+  renderPagination(data) {
+    const el = document.getElementById('orderPagination');
+    if (!data.count || Math.ceil(data.count/20) <= 1) { el.innerHTML=''; return; }
+    const total = Math.ceil(data.count/20);
+    el.innerHTML = `<nav><ul class="pagination pagination-sm mb-0 justify-content-center">
+      <li class="page-item ${this.page===1?'disabled':''}"><a class="page-link cf-pagination" href="#" onclick="OrderAdmin.goPage(${this.page-1})">‹</a></li>
+      ${Array.from({length:Math.min(total,5)},(_,i)=>i+1).map(p=>`<li class="page-item ${p===this.page?'active':''}"><a class="page-link cf-pagination" href="#" onclick="OrderAdmin.goPage(${p})">${p}</a></li>`).join('')}
+      <li class="page-item ${this.page===total?'disabled':''}"><a class="page-link cf-pagination" href="#" onclick="OrderAdmin.goPage(${this.page+1})">›</a></li>
+    </ul></nav>`;
+  },
+  goPage(p) { this.page = p; this.load(); },
+  async view(id, num) {
+    this.currentId = id;
+    document.getElementById('orderModalNum').textContent = num;
+    new bootstrap.Modal(document.getElementById('orderModal')).show();
+    const body = document.getElementById('orderModalBody');
+    body.innerHTML = '<div class="text-center py-4"><div class="loading-spinner mx-auto" style="width:30px;height:30px;border-color:rgba(245,166,35,0.3);border-top-color:var(--cf-gold);"></div></div>';
+    try {
+      const o = await API.get(`/orders/${id}/`);
+      const stOpts = ['pending','confirmed','processing','shipped','delivered','cancelled','refunded'].map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${s}</option>`).join('');
+      body.innerHTML = `
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <div class="p-3 rounded" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);">
+              <div class="text-warning small fw-700 mb-2">Informations client</div>
+              <div class="text-white small">${o.client_name || 'N/A'}</div>
+              <div class="text-muted small">Commande ${o.order_number || ''}</div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="p-3 rounded" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);">
+              <div class="text-warning small fw-700 mb-2">Adresse de livraison</div>
+              <div class="text-white small">${o.shipping_address || 'Non renseignée'}</div>
+            </div>
+          </div>
+        </div>
+        <div class="mb-3">
+          <div class="text-warning small fw-700 mb-2">Articles commandés</div>
+          <table class="table cf-table table-sm">
+            <thead><tr><th>Article</th><th>Type</th><th>Qté</th><th>Prix unit.</th><th>Total</th></tr></thead>
+            <tbody>${(o.items||[]).map(i=>`<tr><td class="text-white small">${i.name||'N/A'}</td><td class="text-muted small">${i.item_type}</td><td class="text-center small">${i.quantity}</td><td class="small">${Number(i.unit_price||0).toLocaleString('fr-TN')} TND</td><td class="text-warning fw-700 small">${Number(i.line_total||0).toLocaleString('fr-TN')} TND</td></tr>`).join('')}</tbody>
+            <tfoot><tr><td colspan="4" class="text-end text-white fw-700">Total</td><td class="text-warning fw-700">${Number(o.total||0).toLocaleString('fr-TN')} TND</td></tr></tfoot>
+          </table>
+        </div>
+        <div>
+          <label class="cf-label small">Modifier le statut</label>
+          <select class="form-select cf-input" id="oEditStatus" style="max-width:250px;">${stOpts}</select>
+        </div>`;
+    } catch { body.innerHTML = '<div class="text-danger text-center py-3">Erreur de chargement.</div>'; }
+  },
+  async saveStatus() {
+    if (!this.currentId) return;
+    const status = document.getElementById('oEditStatus')?.value;
+    try {
+      // Endpoint dédié au changement de statut (et non un PATCH sur le détail)
+      await API.post(`/orders/${this.currentId}/status/`, { status });
+      bootstrap.Modal.getInstance(document.getElementById('orderModal')).hide();
+      Toast.success('Statut mis à jour.');
+      this.load();
+    } catch { Toast.error('Erreur lors de la mise à jour du statut.'); }
+  }
+};
+</script>
+{% endblock %}

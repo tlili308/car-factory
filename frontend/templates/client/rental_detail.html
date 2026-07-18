@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Détail Location - Car Factory{% endblock %}
+{% block content %}
+<div style="background:linear-gradient(135deg,#0f172a,#1e3a5f);padding:3rem 0 2rem;">
+  <div class="container-xl">
+    <div class="d-flex align-items-center gap-3">
+      <a href="/mes-locations/" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i></a>
+      <div>
+        <h1 class="text-white fw-800 mb-0 h4"><i class="bi bi-calendar-check me-2 text-warning"></i>Détail de la Location</h1>
+        <p class="text-secondary mb-0 small" id="rentalHeader">Chargement...</p>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="container-xl py-4">
+  <div id="rentalDetailContent">
+    <div class="text-center py-5"><div class="loading-spinner mx-auto" style="width:40px;height:40px;border-color:rgba(245,166,35,0.3);border-top-color:var(--cf-gold);"></div></div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  if (!Auth.isAuthenticated()) { window.location.href = '/connexion/'; return; }
+  const id = window.location.pathname.split('/').filter(Boolean).pop();
+  const el = document.getElementById('rentalDetailContent');
+  try {
+    const r = await API.get(`/rentals/${id}/`);
+    document.getElementById('rentalHeader').textContent = `Location #${r.id} · ${r.car_name||''}`;
+    const stCls = { pending:'pending', confirmed:'active', active:'active', completed:'completed', cancelled:'cancelled' };
+    const days = r.total_days || Math.max(1, Math.ceil((new Date(r.end_date) - new Date(r.start_date)) / (1000*60*60*24)));
+    const steps = [
+      { key:'pending', label:'Demande', icon:'hourglass-split' },
+      { key:'confirmed', label:'Confirmée', icon:'check-circle' },
+      { key:'active', label:'En cours', icon:'car-front' },
+      { key:'completed', label:'Terminée', icon:'house-check' }
+    ];
+    const stIdx = ['pending','confirmed','active','completed'].indexOf(r.status);
+    el.innerHTML = `
+      <!-- Stepper -->
+      <div class="cf-form-card mb-4">
+        <div class="d-flex justify-content-between align-items-center position-relative" style="padding:0 30px;">
+          <div style="position:absolute;top:20px;left:10%;right:10%;height:2px;background:rgba(255,255,255,0.1);z-index:0;"></div>
+          <div style="position:absolute;top:20px;left:10%;height:2px;width:${r.status==='cancelled'?0:Math.max(0,(stIdx/(steps.length-1))*80)}%;background:var(--cf-gold);z-index:1;"></div>
+          ${steps.map((s,i) => `
+            <div class="text-center" style="z-index:2;">
+              <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2" style="width:40px;height:40px;border:2px solid ${i<=stIdx&&r.status!=='cancelled'?'var(--cf-gold)':'rgba(255,255,255,0.2)'};background:${i<=stIdx&&r.status!=='cancelled'?'rgba(245,166,35,0.2)':'rgba(255,255,255,0.05)'};">
+                <i class="bi bi-${s.icon} ${i<=stIdx&&r.status!=='cancelled'?'text-warning':'text-muted'}"></i>
+              </div>
+              <div class="small ${i<=stIdx&&r.status!=='cancelled'?'text-warning fw-600':'text-muted'}">${s.label}</div>
+            </div>`).join('')}
+        </div>
+        ${r.status==='cancelled'?'<div class="text-center mt-3"><span class="badge bg-danger">Location annulée</span></div>':''}
+      </div>
+
+      <div class="row g-4">
+        <div class="col-lg-8">
+          <!-- Vehicle card -->
+          <div class="cf-form-card mb-4">
+            <h6 class="text-white fw-700 mb-3"><i class="bi bi-car-front me-2 text-warning"></i>Véhicule loué</h6>
+            <div class="d-flex gap-4 align-items-center">
+              <div class="rounded-xl overflow-hidden" style="width:120px;height:80px;background:rgba(245,166,35,0.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;border-radius:8px;">
+                ${r.car?.main_image ? `<img src="${r.car.main_image}" style="width:100%;height:100%;object-fit:cover;" onerror="this.parentElement.innerHTML='<i class=\'bi bi-car-front text-warning\' style=\'font-size:2rem;\'></i>'">` : '<i class="bi bi-car-front text-warning" style="font-size:2rem;"></i>'}
+              </div>
+              <div>
+                <h5 class="text-white fw-700 mb-1">${r.car_name||'N/A'}</h5>
+                ${r.car?.license_plate?`<div class="text-muted small mb-1"><i class="bi bi-upc me-1"></i>${r.car.license_plate}</div>`:''}
+                ${r.car?.fuel_type?`<div class="text-muted small"><i class="bi bi-fuel-pump me-1"></i>${r.car.fuel_type_display||r.car.fuel_type}</div>`:''}
+              </div>
+            </div>
+          </div>
+
+          <!-- Dates & pricing -->
+          <div class="cf-form-card mb-4">
+            <h6 class="text-white fw-700 mb-3"><i class="bi bi-calendar3 me-2 text-warning"></i>Période de location</h6>
+            <div class="row g-3 mb-3">
+              <div class="col-md-4">
+                <div class="p-3 rounded text-center" style="background:rgba(245,166,35,0.08);border:1px solid rgba(245,166,35,0.2);">
+                  <div class="text-muted small mb-1">Départ</div>
+                  <div class="text-white fw-700">${new Date(r.start_date).toLocaleDateString('fr-TN',{day:'2-digit',month:'long',year:'numeric'})}</div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="p-3 rounded text-center" style="background:rgba(245,166,35,0.08);border:1px solid rgba(245,166,35,0.2);">
+                  <div class="text-muted small mb-1">Retour</div>
+                  <div class="text-white fw-700">${new Date(r.end_date).toLocaleDateString('fr-TN',{day:'2-digit',month:'long',year:'numeric'})}</div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="p-3 rounded text-center" style="background:rgba(245,166,35,0.15);border:1px solid rgba(245,166,35,0.3);">
+                  <div class="text-muted small mb-1">Durée</div>
+                  <div class="text-warning fw-700">${days} jour${days>1?'s':''}</div>
+                </div>
+              </div>
+            </div>
+            <hr style="border-color:rgba(255,255,255,0.1);">
+            <div class="d-flex flex-column gap-2">
+              <div class="d-flex justify-content-between small"><span class="text-muted">Tarif journalier</span><span class="text-white">${Number(r.daily_rate||0).toLocaleString('fr-TN')} TND/jour</span></div>
+              <div class="d-flex justify-content-between small"><span class="text-muted">${days} jour${days>1?'s':''} × ${Number(r.daily_rate||0).toLocaleString('fr-TN')} TND</span><span class="text-white">${Number((r.daily_rate||0)*days).toLocaleString('fr-TN')} TND</span></div>
+              ${r.insurance_cost?`<div class="d-flex justify-content-between small"><span class="text-muted">Assurance</span><span class="text-white">${Number(r.insurance_cost).toLocaleString('fr-TN')} TND</span></div>`:''}
+              <hr style="border-color:rgba(255,255,255,0.1);margin:4px 0;">
+              <div class="d-flex justify-content-between"><span class="text-white fw-600">Total</span><span class="text-warning fw-700 fs-5">${Number(r.total_price||0).toLocaleString('fr-TN')} TND</span></div>
+            </div>
+          </div>
+
+          ${r.notes?`<div class="cf-form-card"><h6 class="text-white fw-700 mb-2"><i class="bi bi-chat-text me-2 text-warning"></i>Notes</h6><p class="text-muted small mb-0">${r.notes}</p></div>`:''}
+        </div>
+
+        <div class="col-lg-4">
+          <!-- Status card -->
+          <div class="cf-form-card mb-3">
+            <h6 class="text-white fw-700 mb-3"><i class="bi bi-info-circle me-2 text-warning"></i>Statut</h6>
+            <div class="d-flex flex-column gap-2">
+              <div class="d-flex justify-content-between small"><span class="text-muted">Référence</span><span class="text-white fw-600">#${r.id}</span></div>
+              <div class="d-flex justify-content-between small"><span class="text-muted">Statut</span><span class="status-badge status-${stCls[r.status]||'pending'}">${r.status_display||r.status}</span></div>
+              <div class="d-flex justify-content-between small"><span class="text-muted">Réservé le</span><span class="text-white">${new Date(r.created_at).toLocaleDateString('fr-TN')}</span></div>
+            </div>
+          </div>
+
+          <!-- Terms reminder -->
+          <div class="cf-form-card mb-3" style="border:1px solid rgba(245,166,35,0.2);">
+            <h6 class="text-warning fw-700 mb-2 small"><i class="bi bi-shield-check me-1"></i>Inclus dans votre location</h6>
+            <ul class="list-unstyled mb-0">
+              ${['Assurance tous risques','Assistance 24h/24','Kilométrage illimité','Carte carburant'].map(item=>`<li class="text-muted small mb-1"><i class="bi bi-check2 text-success me-2"></i>${item}</li>`).join('')}
+            </ul>
+          </div>
+
+          ${r.status==='pending'||r.status==='confirmed' ? `
+          <button class="btn btn-outline-danger w-100" onclick="cancelRental(${r.id})">
+            <i class="bi bi-x-circle me-1"></i>Annuler la location
+          </button>` : ''}
+        </div>
+      </div>`;
+  } catch { el.innerHTML = '<div class="text-center py-5 text-danger"><i class="bi bi-exclamation-triangle display-4"></i><p class="mt-3">Location introuvable.</p><a href="/mes-locations/" class="btn btn-warning mt-2">Retour</a></div>'; }
+});
+
+async function cancelRental(id) {
+  if (!confirm('Annuler cette location ?')) return;
+  try {
+    await API.patch(`/rentals/${id}/`, { status: 'cancelled' });
+    Toast.success('Location annulée.');
+    setTimeout(() => window.location.reload(), 1000);
+  } catch { Toast.error('Annulation impossible.'); }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Mon Profil - Car Factory{% endblock %}
+{% block content %}
+<div style="background:linear-gradient(135deg,#0f172a,#1e3a5f);padding:3rem 0 2rem;">
+  <div class="container-xl">
+    <h1 class="text-white fw-800 mb-0">Mon Profil</h1>
+    <p class="text-secondary mb-0">Gérez vos informations personnelles</p>
+  </div>
+</div>
+<div class="container-xl py-4">
+  <div class="row g-4">
+    <!-- Sidebar -->
+    <div class="col-lg-3">
+      <div class="cf-form-card text-center mb-3">
+        <div id="profileAvatar" style="width:90px;height:90px;border-radius:50%;background:linear-gradient(135deg,#f5a623,#e09410);margin:0 auto 1rem;display:flex;align-items:center;justify-content:center;font-size:2rem;color:#fff;font-weight:700;">?</div>
+        <h5 class="fw-700 mb-0" id="profileName">Chargement...</h5>
+        <p class="text-muted small mb-0" id="profileRole"></p>
+        <p class="text-muted small" id="profileMember"></p>
+      </div>
+      <div class="cf-form-card p-2">
+        <a href="#info" class="sidebar-link active rounded-2 px-3 py-2 d-flex align-items-center gap-2 text-dark" onclick="showTab('info',this)"><i class="bi bi-person text-warning"></i>Informations</a>
+        <a href="#security" class="sidebar-link rounded-2 px-3 py-2 d-flex align-items-center gap-2 text-dark" onclick="showTab('security',this)"><i class="bi bi-shield-lock text-warning"></i>Sécurité</a>
+        <a href="/mes-commandes/" class="sidebar-link cf-client-only rounded-2 px-3 py-2 d-flex align-items-center gap-2 text-dark"><i class="bi bi-bag text-warning"></i>Mes commandes</a>
+        <a href="/mes-locations/" class="sidebar-link cf-client-only rounded-2 px-3 py-2 d-flex align-items-center gap-2 text-dark"><i class="bi bi-calendar-check text-warning"></i>Mes locations</a>
+        <a href="/mes-reparations/" class="sidebar-link cf-client-only rounded-2 px-3 py-2 d-flex align-items-center gap-2 text-dark"><i class="bi bi-tools text-warning"></i>Suivi réparations</a>
+        <a href="/favoris/" class="sidebar-link cf-client-only rounded-2 px-3 py-2 d-flex align-items-center gap-2 text-dark"><i class="bi bi-heart text-warning"></i>Favoris</a>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="col-lg-9">
+      <!-- Info tab -->
+      <div id="tab-info" class="cf-form-card">
+        <h5 class="fw-700 mb-4"><i class="bi bi-person me-2 text-warning"></i>Informations personnelles</h5>
+        <form id="profileForm">
+          <div class="row g-3">
+            <div class="col-md-6"><label class="cf-label">Prénom</label><input type="text" class="form-control cf-input" id="pfFirstName"></div>
+            <div class="col-md-6"><label class="cf-label">Nom</label><input type="text" class="form-control cf-input" id="pfLastName"></div>
+            <div class="col-12"><label class="cf-label">Email</label><input type="email" class="form-control cf-input" id="pfEmail"></div>
+            <div class="col-md-6"><label class="cf-label">Téléphone</label><input type="tel" class="form-control cf-input" id="pfPhone"></div>
+            <div class="col-md-6"><label class="cf-label">Date de naissance</label><input type="date" class="form-control cf-input" id="pfBirthDate"></div>
+            <div class="col-12"><label class="cf-label">Adresse</label><textarea class="form-control cf-input" id="pfAddress" rows="2"></textarea></div>
+            <div class="col-md-4"><label class="cf-label">Ville</label><input type="text" class="form-control cf-input" id="pfCity"></div>
+            <div class="col-md-4"><label class="cf-label">Code postal</label><input type="text" class="form-control cf-input" id="pfPostal"></div>
+            <div class="col-md-4"><label class="cf-label">Pays</label><input type="text" class="form-control cf-input" id="pfCountry" value="Tunisie"></div>
+            <div class="col-12">
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="pfNewsletter">
+                <label class="form-check-label cf-label" for="pfNewsletter">Recevoir les offres et promotions par email</label>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4">
+            <button type="submit" class="cf-btn-primary px-5"><i class="bi bi-check-lg me-1"></i>Enregistrer</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Security tab -->
+      <div id="tab-security" class="cf-form-card d-none">
+        <h5 class="fw-700 mb-4"><i class="bi bi-shield-lock me-2 text-warning"></i>Sécurité du compte</h5>
+        <form id="passwordForm">
+          <div class="row g-3">
+            <div class="col-12"><label class="cf-label">Mot de passe actuel</label><input type="password" class="form-control cf-input" id="pwOld" placeholder="••••••••"></div>
+            <div class="col-md-6"><label class="cf-label">Nouveau mot de passe</label><input type="password" class="form-control cf-input" id="pwNew" placeholder="8 caractères minimum"></div>
+            <div class="col-md-6"><label class="cf-label">Confirmer</label><input type="password" class="form-control cf-input" id="pwNew2" placeholder="Répéter le mot de passe"></div>
+          </div>
+          <div class="mt-4"><button type="submit" class="cf-btn-primary px-5"><i class="bi bi-lock me-1"></i>Changer le mot de passe</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function showTab(name, el) {
+  document.querySelectorAll('[id^="tab-"]').forEach(t => t.classList.add('d-none'));
+  document.getElementById('tab-' + name).classList.remove('d-none');
+  document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+  if (el) el.classList.add('active');
+}
+
+async function loadProfile() {
+  if (!Auth.isAuthenticated()) { window.location.href = '/connexion/'; return; }
+  try {
+    const user = await API.get('/auth/profile/');
+    const initials = (((user.first_name||'')[0]||'') + ((user.last_name||'')[0]||'')).toUpperCase() || (user.username||'?')[0].toUpperCase();
+    document.getElementById('profileAvatar').textContent = initials;
+    document.getElementById('profileName').textContent = user.first_name + ' ' + user.last_name;
+    document.getElementById('profileRole').textContent = { admin:'Administrateur', employee:'Employé', client:'Client' }[user.role] || user.role;
+    document.getElementById('profileMember').textContent = 'Membre depuis ' + new Date(user.date_joined).toLocaleDateString('fr-TN', {month:'long', year:'numeric'});
+    document.getElementById('pfFirstName').value = user.first_name || '';
+    document.getElementById('pfLastName').value = user.last_name || '';
+    document.getElementById('pfEmail').value = user.email || '';
+    document.getElementById('pfPhone').value = user.phone || '';
+    document.getElementById('pfBirthDate').value = user.birth_date || '';
+    document.getElementById('pfAddress').value = user.address || '';
+    document.getElementById('pfCity').value = user.city || '';
+    document.getElementById('pfPostal').value = user.postal_code || '';
+    document.getElementById('pfCountry').value = user.country || 'Tunisie';
+    document.getElementById('pfNewsletter').checked = user.newsletter;
+  } catch { Toast.error('Erreur chargement profil.'); }
+}
+
+document.getElementById('profileForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    await API.patch('/auth/profile/', {
+      first_name: document.getElementById('pfFirstName').value,
+      last_name: document.getElementById('pfLastName').value,
+      email: document.getElementById('pfEmail').value,
+      phone: document.getElementById('pfPhone').value,
+      birth_date: document.getElementById('pfBirthDate').value || null,
+      address: document.getElementById('pfAddress').value,
+      city: document.getElementById('pfCity').value,
+      postal_code: document.getElementById('pfPostal').value,
+      country: document.getElementById('pfCountry').value,
+      newsletter: document.getElementById('pfNewsletter').checked,
+    });
+    Toast.success('Profil mis à jour !');
+  } catch { Toast.error('Erreur lors de la mise à jour.'); }
+});
+
+document.getElementById('passwordForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const n = document.getElementById('pwNew').value;
+  const n2 = document.getElementById('pwNew2').value;
+  if (n !== n2) { Toast.warning('Les mots de passe ne correspondent pas.'); return; }
+  try {
+    await API.post('/auth/change-password/', { old_password: document.getElementById('pwOld').value, new_password: n, new_password2: n2 });
+    Toast.success('Mot de passe modifié !');
+    document.getElementById('passwordForm').reset();
+  } catch (err) { Toast.error(Object.values(err.data||{}).flat()[0] || 'Erreur.'); }
+});
+
+document.addEventListener('DOMContentLoaded', loadProfile);
+</script>
+{% endblock %}

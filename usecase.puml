@@ -1,0 +1,86 @@
+@startuml CarFactory_Simple
+
+!theme plain
+skinparam actorStyle awesome
+skinparam usecaseBackgroundColor #FFFDE7
+skinparam usecaseBorderColor #888888
+skinparam actorBackgroundColor #E3F2FD
+skinparam ArrowColor #444444
+
+left to right direction
+
+actor "Internaute" as Guest  #LightCyan
+actor "Client"     as Client #LightGreen
+actor "Employé"    as Emp    #LightYellow
+actor "Admin"      as Admin  #LightSalmon
+
+Guest  <|-- Client
+Client <|-- Emp
+Emp    <|-- Admin
+
+rectangle "Car Factory" {
+
+  usecase "Consulter catalogue"          as UC1
+  usecase "S'inscrire / Se connecter"    as UC2
+  usecase "Gérer son profil"             as UC3
+  usecase "Gérer le panier"              as UC4
+  usecase "Passer commande"              as UC5
+  usecase "Payer & télécharger facture"  as UC6
+  usecase "Suivre / Annuler commande"    as UC7
+  usecase "Louer une voiture"            as UC8
+  usecase "Soumettre demande réparation" as UC9
+  usecase "Prendre rendez-vous"          as UC10
+  usecase "Laisser un avis"              as UC11
+  usecase "Voir ses notifications"       as UC12
+
+  usecase "Gérer réparations assignées"  as UC13
+  usecase "Gérer rendez-vous"            as UC14
+  usecase "Gérer statut commandes"       as UC15
+
+  usecase "Gérer utilisateurs"           as UC16
+  usecase "Gérer catalogue & voitures"   as UC17
+  usecase "Assigner réparations"         as UC18
+  usecase "Approuver avis"               as UC19
+  usecase "Voir tableaux de bord"        as UC20
+
+}
+
+' Internaute
+Guest  --> UC1
+Guest  --> UC2
+
+' Client
+Client --> UC3
+Client --> UC4
+Client --> UC5
+Client --> UC6
+Client --> UC7
+Client --> UC8
+Client --> UC9
+Client --> UC10
+Client --> UC11
+Client --> UC12
+
+' Employé
+Emp --> UC13
+Emp --> UC14
+Emp --> UC15
+
+' Admin
+Admin --> UC16
+Admin --> UC17
+Admin --> UC18
+Admin --> UC19
+Admin --> UC20
+
+' include / extend
+UC5 ..> UC4  : <<include>>
+UC5 ..> UC6  : <<include>>
+UC7 ..> UC5  : <<extend>>
+UC8 ..> UC1  : <<include>>
+UC9 ..> UC10 : <<include>>
+UC11 ..> UC9 : <<extend>>
+UC13 ..> UC12 : <<extend>>
+UC18 ..> UC13 : <<include>>
+
+@enduml

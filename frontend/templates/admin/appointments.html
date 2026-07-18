@@ -1,0 +1,260 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Rendez-vous - Admin Car Factory{% endblock %}
+{% block content %}
+<div class="d-flex" style="min-height:100vh;">
+  <nav class="d-none d-lg-flex flex-column" style="width:260px;min-height:100vh;background:linear-gradient(180deg,#0f172a,#1e3a5f);position:fixed;top:0;left:0;z-index:100;padding-top:4rem;">
+    <div class="px-3 py-3 border-bottom border-white border-opacity-10">
+      <div class="d-flex align-items-center gap-2">
+        <div class="rounded-circle bg-warning d-flex align-items-center justify-content-center" style="width:36px;height:36px;"><i class="bi bi-shield-check text-dark fw-bold"></i></div>
+        <div><div class="text-white fw-700 small">Administration</div><div class="text-warning" style="font-size:0.7rem;">Car Factory</div></div>
+      </div>
+    </div>
+    <div class="flex-grow-1 py-2">
+      <a href="/dashboard/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-grid"></i><span class="small">Tableau de bord</span></a>
+      <a href="/dashboard/voitures/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-car-front"></i><span class="small">Voitures</span></a>
+      <a href="/dashboard/commandes/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-bag-check"></i><span class="small">Commandes</span></a>
+      <a href="/dashboard/locations/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-calendar-check"></i><span class="small">Locations</span></a>
+      <a href="/dashboard/reparations/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-tools"></i><span class="small">Réparations</span></a>
+      <a href="/dashboard/rendez-vous/" class="d-flex align-items-center gap-2 px-3 py-2 text-white text-decoration-none" style="background:rgba(245,166,35,0.15);border-left:3px solid var(--cf-gold);"><i class="bi bi-calendar3 text-warning"></i><span class="small fw-600">Rendez-vous</span></a>
+      <a href="/dashboard/accessoires/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-bag"></i><span class="small">Accessoires</span></a>
+      <a href="/dashboard/pieces/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-gear-wide"></i><span class="small">Pièces</span></a>
+      <a href="/dashboard/employes/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-person-badge"></i><span class="small">Employés</span></a>
+      <a href="/dashboard/clients/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-people"></i><span class="small">Clients</span></a>
+      <a href="/dashboard/paiements/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-credit-card"></i><span class="small">Paiements</span></a>
+      <a href="/dashboard/avis/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-star"></i><span class="small">Avis</span></a>
+    </div>
+    <div class="px-3 py-3 border-top border-white border-opacity-10">
+      <a href="/dashboard/ajouter/" class="btn btn-warning w-100 fw-700 py-2" style="border-radius:12px;">
+        <i class="bi bi-plus-circle-fill me-2"></i>Ajouter un produit
+      </a>
+    </div>
+  </nav>
+  <div class="flex-grow-1" style="margin-left:260px;">
+    <div style="background:linear-gradient(135deg,#0f172a,#1e3a5f);padding:2rem 2rem 1.5rem;">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h1 class="text-white fw-800 mb-0 h4"><i class="bi bi-calendar3 me-2 text-warning"></i>Gestion des Rendez-vous</h1>
+          <p class="text-secondary mb-0 small">Planification et suivi des rendez-vous</p>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-secondary btn-sm" onclick="ApptAdmin.toggleView('list')" id="viewListBtn"><i class="bi bi-list-ul me-1"></i>Liste</button>
+          <button class="btn btn-warning btn-sm" onclick="ApptAdmin.toggleView('calendar')" id="viewCalBtn"><i class="bi bi-calendar3 me-1"></i>Calendrier</button>
+        </div>
+      </div>
+    </div>
+    <div class="p-4">
+      <div class="row g-3 mb-4">
+        <div class="col-md-3"><div class="stat-card"><div class="stat-value" id="aStatToday">-</div><div class="stat-label">Aujourd'hui</div></div></div>
+        <div class="col-md-3"><div class="stat-card"><div class="stat-value text-warning" id="aStatWeek">-</div><div class="stat-label">Cette semaine</div></div></div>
+        <div class="col-md-3"><div class="stat-card"><div class="stat-value text-info" id="aStatPending">-</div><div class="stat-label">En attente</div></div></div>
+        <div class="col-md-3"><div class="stat-card"><div class="stat-value text-success" id="aStatConfirmed">-</div><div class="stat-label">Confirmés</div></div></div>
+      </div>
+
+      <!-- List View -->
+      <div id="listView">
+        <div class="cf-form-card mb-3">
+          <div class="row g-2">
+            <div class="col-md-3"><input type="text" class="form-control cf-input" id="aSearch" placeholder="Client, type de service..."></div>
+            <div class="col-md-2">
+              <select class="form-select cf-input" id="aStatusFilter">
+                <option value="">Tous statuts</option>
+                <option value="pending">En attente</option>
+                <option value="confirmed">Confirmé</option>
+                <option value="in_progress">En cours</option>
+                <option value="completed">Terminé</option>
+                <option value="cancelled">Annulé</option>
+                <option value="no_show">Absent</option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <select class="form-select cf-input" id="aEmpFilter"><option value="">Tous employés</option></select>
+            </div>
+            <div class="col-md-2"><input type="date" class="form-control cf-input" id="aDateFilter"></div>
+            <div class="col-md-3"><button class="btn btn-outline-secondary w-100" onclick="ApptAdmin.load()"><i class="bi bi-search me-1"></i>Filtrer</button></div>
+          </div>
+        </div>
+        <div class="cf-form-card p-0 overflow-hidden">
+          <table class="table cf-table mb-0">
+            <thead>
+              <tr><th>#</th><th>Client</th><th>Service</th><th>Employé</th><th>Date & Heure</th><th>Durée</th><th>Statut</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="apptBody">
+              <tr><td colspan="8" class="text-center py-4"><div class="loading-spinner mx-auto" style="width:30px;height:30px;border-color:rgba(245,166,35,0.3);border-top-color:var(--cf-gold);"></div></td></tr>
+            </tbody>
+          </table>
+          <div id="apptPagination" class="p-3"></div>
+        </div>
+      </div>
+
+      <!-- Calendar View -->
+      <div id="calendarView" style="display:none;">
+        <div class="cf-form-card">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <button class="btn btn-outline-secondary btn-sm" onclick="ApptAdmin.prevMonth()"><i class="bi bi-chevron-left"></i></button>
+            <h6 class="text-white fw-700 mb-0" id="calTitle"></h6>
+            <button class="btn btn-outline-secondary btn-sm" onclick="ApptAdmin.nextMonth()"><i class="bi bi-chevron-right"></i></button>
+          </div>
+          <div id="calGrid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Appointment Modal -->
+<div class="modal fade" id="apptModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content" style="background:#1a2744;border:1px solid rgba(255,255,255,0.1);">
+      <div class="modal-header border-bottom border-white border-opacity-10">
+        <h5 class="modal-title text-white fw-700">Rendez-vous <span id="apptModalId"></span></h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="apptModalBody"></div>
+      <div class="modal-footer border-top border-white border-opacity-10">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Fermer</button>
+        <button class="btn btn-warning fw-600" onclick="ApptAdmin.saveStatus()">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (!Auth.isAuthenticated() || Auth.getUser()?.role !== 'admin') { window.location.href = '/connexion/'; return; }
+  ApptAdmin.init();
+});
+
+const ApptAdmin = {
+  page: 1, filters: {}, currentId: null, view: 'list',
+  calYear: new Date().getFullYear(), calMonth: new Date().getMonth(),
+  async init() {
+    await Promise.all([this.loadStats(), this.loadEmployees()]);
+    this.load();
+    let t;
+    document.getElementById('aSearch').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { this.filters.search = e.target.value; this.page=1; this.load(); }, 400); });
+    document.getElementById('aStatusFilter').addEventListener('change', e => { this.filters.status = e.target.value; this.page=1; this.load(); });
+    document.getElementById('aEmpFilter').addEventListener('change', e => { this.filters.employee = e.target.value; this.page=1; this.load(); });
+    document.getElementById('aDateFilter').addEventListener('change', e => { this.filters.date = e.target.value; this.page=1; this.load(); });
+  },
+  async loadStats() {
+    try {
+      const data = await API.get('/appointments/stats/');
+      document.getElementById('aStatToday').textContent = data.today ?? '-';
+      document.getElementById('aStatWeek').textContent = data.this_week ?? '-';
+      document.getElementById('aStatPending').textContent = data.pending ?? '-';
+      document.getElementById('aStatConfirmed').textContent = data.confirmed ?? '-';
+    } catch {}
+  },
+  async loadEmployees() {
+    try {
+      const data = await API.get('/employees/', { page_size: 100 });
+      const sel = document.getElementById('aEmpFilter');
+      (data.results||data).forEach(e => sel.innerHTML += `<option value="${e.id}">${e.full_name||e.user?.full_name}</option>`);
+    } catch {}
+  },
+  toggleView(v) {
+    this.view = v;
+    document.getElementById('listView').style.display = v==='list' ? '' : 'none';
+    document.getElementById('calendarView').style.display = v==='calendar' ? '' : 'none';
+    document.getElementById('viewListBtn').className = v==='list' ? 'btn btn-warning btn-sm' : 'btn btn-outline-secondary btn-sm';
+    document.getElementById('viewCalBtn').className = v==='calendar' ? 'btn btn-warning btn-sm' : 'btn btn-outline-secondary btn-sm';
+    if (v==='calendar') this.renderCalendar();
+  },
+  async load() {
+    const body = document.getElementById('apptBody');
+    body.innerHTML = '<tr><td colspan="8" class="text-center py-4"><div class="loading-spinner mx-auto" style="width:30px;height:30px;border-color:rgba(245,166,35,0.3);border-top-color:var(--cf-gold);"></div></td></tr>';
+    try {
+      const data = await API.get('/appointments/', { ...this.filters, page: this.page, ordering: 'date,time' });
+      const rows = data.results || data;
+      if (!rows.length) { body.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted">Aucun rendez-vous trouvé</td></tr>'; return; }
+      const stCls = { pending:'pending', confirmed:'active', in_progress:'active', completed:'completed', cancelled:'cancelled', no_show:'cancelled' };
+      body.innerHTML = rows.map(a => `
+        <tr>
+          <td class="text-muted small">#${a.id}</td>
+          <td><div class="fw-600 text-white small">${a.client_name||a.user?.full_name||'N/A'}</div><div class="text-muted" style="font-size:0.72rem;">${a.user?.phone||''}</div></td>
+          <td class="text-muted small">${a.type_display||a.appointment_type||'-'}${a.repair_id ? `<div><a href="/dashboard/reparations/" class="text-warning" style="font-size:0.68rem;">Réparation #${a.repair_id}</a></div>` : ''}</td>
+          <td class="text-muted small">${a.employee_name||'Non assigné'}</td>
+          <td><div class="text-white small">${new Date(a.date).toLocaleDateString('fr-TN')}</div><div class="text-warning small fw-600">${a.start_time ? String(a.start_time).slice(0,5) : ''}</div></td>
+          <td class="text-muted small">${a.duration_minutes ? a.duration_minutes+'min' : '-'}</td>
+          <td><span class="status-badge status-${stCls[a.status]||'pending'}">${a.status_display||a.status}</span></td>
+          <td><button class="btn btn-outline-warning btn-sm" onclick="ApptAdmin.view_appt(${a.id})"><i class="bi bi-pencil-square"></i></button></td>
+        </tr>`).join('');
+      this.renderPagination(data);
+    } catch { body.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-danger">Erreur de chargement</td></tr>'; }
+  },
+  renderPagination(data) {
+    const el = document.getElementById('apptPagination');
+    if (!data.count || Math.ceil(data.count/20) <= 1) { el.innerHTML=''; return; }
+    const total = Math.ceil(data.count/20);
+    el.innerHTML = `<nav><ul class="pagination pagination-sm mb-0 justify-content-center">
+      <li class="page-item ${this.page===1?'disabled':''}"><a class="page-link cf-pagination" href="#" onclick="ApptAdmin.goPage(${this.page-1})">‹</a></li>
+      ${Array.from({length:Math.min(total,5)},(_,i)=>i+1).map(p=>`<li class="page-item ${p===this.page?'active':''}"><a class="page-link cf-pagination" href="#" onclick="ApptAdmin.goPage(${p})">${p}</a></li>`).join('')}
+      <li class="page-item ${this.page===total?'disabled':''}"><a class="page-link cf-pagination" href="#" onclick="ApptAdmin.goPage(${this.page+1})">›</a></li>
+    </ul></nav>`;
+  },
+  goPage(p) { this.page = p; this.load(); },
+  renderCalendar() {
+    const months = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+    document.getElementById('calTitle').textContent = `${months[this.calMonth]} ${this.calYear}`;
+    const first = new Date(this.calYear, this.calMonth, 1).getDay();
+    const days = new Date(this.calYear, this.calMonth+1, 0).getDate();
+    const offset = (first+6)%7;
+    let html = '<div class="row g-0 mb-1">' + ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'].map(d=>`<div class="col text-center text-muted small py-1">${d}</div>`).join('') + '</div><div class="row g-1">';
+    for (let i=0;i<offset;i++) html += '<div class="col"></div>';
+    const today = new Date();
+    for (let d=1;d<=days;d++) {
+      const isToday = d===today.getDate() && this.calMonth===today.getMonth() && this.calYear===today.getFullYear();
+      html += `<div class="col text-center py-2 rounded ${isToday?'bg-warning bg-opacity-25 border border-warning':''}" style="cursor:pointer;min-height:60px;background:rgba(255,255,255,0.03);" onclick="ApptAdmin.filterByDate('${this.calYear}-${String(this.calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}')">
+        <div class="small ${isToday?'text-warning fw-700':'text-white'}">${d}</div>
+      </div>`;
+    }
+    html += '</div>';
+    document.getElementById('calGrid').innerHTML = html;
+  },
+  prevMonth() { if(this.calMonth===0){this.calMonth=11;this.calYear--;} else this.calMonth--; this.renderCalendar(); },
+  nextMonth() { if(this.calMonth===11){this.calMonth=0;this.calYear++;} else this.calMonth++; this.renderCalendar(); },
+  filterByDate(date) { this.toggleView('list'); document.getElementById('aDateFilter').value=date; this.filters.date=date; this.page=1; this.load(); },
+  async view_appt(id) {
+    this.currentId = id;
+    document.getElementById('apptModalId').textContent = `#${id}`;
+    new bootstrap.Modal(document.getElementById('apptModal')).show();
+    const body = document.getElementById('apptModalBody');
+    body.innerHTML = '<div class="text-center py-4"><div class="loading-spinner mx-auto" style="width:30px;height:30px;border-color:rgba(245,166,35,0.3);border-top-color:var(--cf-gold);"></div></div>';
+    try {
+      const a = await API.get(`/appointments/${id}/`);
+      body.innerHTML = `
+        <div class="mb-3">
+          <div class="text-warning fw-700 small mb-2">Client</div>
+          <div class="text-white small fw-600">${a.client_name||a.user?.full_name||'N/A'}</div>
+          <div class="text-muted small">${a.user?.email||''} ${a.user?.phone?'· '+a.user.phone:''}</div>
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-6"><div class="text-muted small">Service</div><div class="text-white small">${a.service_type_display||a.service_type||'-'}</div></div>
+          <div class="col-6"><div class="text-muted small">Date & Heure</div><div class="text-white small">${new Date(a.date).toLocaleDateString('fr-TN')} ${a.time||''}</div></div>
+          <div class="col-6"><div class="text-muted small">Durée</div><div class="text-white small">${a.duration_minutes||'-'} min</div></div>
+          <div class="col-6"><div class="text-muted small">Employé</div><div class="text-white small">${a.employee_name||'Non assigné'}</div></div>
+        </div>
+        ${a.notes?`<div class="mb-3"><div class="text-muted small mb-1">Notes</div><div class="text-white small">${a.notes}</div></div>`:''}
+        <div>
+          <label class="cf-label small">Statut</label>
+          <select class="form-select cf-input" id="aEditStatus">
+            ${['pending','confirmed','in_progress','completed','cancelled','no_show'].map(s=>`<option value="${s}" ${a.status===s?'selected':''}>${s}</option>`).join('')}
+          </select>
+        </div>`;
+    } catch { body.innerHTML = '<div class="text-danger text-center py-3">Erreur de chargement.</div>'; }
+  },
+  async saveStatus() {
+    if (!this.currentId) return;
+    try {
+      await API.patch(`/appointments/${this.currentId}/`, { status: document.getElementById('aEditStatus').value });
+      bootstrap.Modal.getInstance(document.getElementById('apptModal')).hide();
+      Toast.success('Statut mis à jour.');
+      this.load();
+      this.loadStats();
+    } catch { Toast.error('Erreur.'); }
+  }
+};
+</script>
+{% endblock %}

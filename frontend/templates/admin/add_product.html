@@ -1,0 +1,876 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Ajouter un produit - Dashboard{% endblock %}
+
+{% block content %}
+<div>
+<!-- Sidebar -->
+<aside class="dashboard-sidebar" id="dashboardSidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon"><i class="bi bi-car-front-fill"></i></div>
+    <span style="font-size:1.1rem;font-weight:800;color:#fff;">Car<span class="text-warning">Factory</span></span>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-section">Principal</div>
+    <a href="/dashboard/" class="sidebar-link"><i class="bi bi-speedometer2"></i> Tableau de bord</a>
+    <a href="/dashboard/voitures/" class="sidebar-link"><i class="bi bi-car-front"></i> Voitures</a>
+    <a href="/dashboard/commandes/" class="sidebar-link"><i class="bi bi-bag-check"></i> Commandes</a>
+    <a href="/dashboard/paiements/" class="sidebar-link"><i class="bi bi-credit-card"></i> Paiements</a>
+    <div class="sidebar-section mt-2">Services</div>
+    <a href="/dashboard/locations/" class="sidebar-link"><i class="bi bi-calendar-check"></i> Locations</a>
+    <a href="/dashboard/reparations/" class="sidebar-link"><i class="bi bi-tools"></i> Réparations</a>
+    <a href="/dashboard/rendez-vous/" class="sidebar-link"><i class="bi bi-clock-history"></i> Rendez-vous</a>
+    <div class="sidebar-section mt-2">Stock</div>
+    <a href="/dashboard/accessoires/" class="sidebar-link"><i class="bi bi-bag"></i> Accessoires</a>
+    <a href="/dashboard/pieces/" class="sidebar-link"><i class="bi bi-gear-wide"></i> Pièces auto</a>
+    <div class="sidebar-section mt-2">Gestion</div>
+    <a href="/dashboard/employes/" class="sidebar-link"><i class="bi bi-people"></i> Employés</a>
+    <a href="/dashboard/clients/" class="sidebar-link"><i class="bi bi-person-badge"></i> Clients</a>
+    <a href="/dashboard/avis/" class="sidebar-link"><i class="bi bi-star"></i> Avis</a>
+    <div class="sidebar-section mt-2">Compte</div>
+    <a href="#" class="sidebar-link text-danger" id="sidebarLogout"><i class="bi bi-box-arrow-right"></i> Déconnexion</a>
+    <div class="mt-3 px-3">
+      <a href="/dashboard/ajouter/" class="btn btn-warning w-100 fw-700 py-2" style="border-radius:12px;">
+        <i class="bi bi-plus-circle-fill me-2"></i>Ajouter un produit
+      </a>
+    </div>
+  </nav>
+</aside>
+
+<div class="dashboard-main">
+  <div class="dashboard-topbar">
+    <div class="d-flex align-items-center gap-3">
+      <button class="btn btn-sm btn-outline-secondary d-lg-none" onclick="document.getElementById('dashboardSidebar').classList.toggle('open')"><i class="bi bi-list"></i></button>
+      <div>
+        <h6 class="mb-0 fw-700">Ajouter un produit</h6>
+        <small class="text-muted">Véhicule, accessoire ou pièce détachée</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="dashboard-content">
+
+    <!-- Type selector cards -->
+    <div id="typeSelector">
+      <h5 class="fw-700 mb-4 text-center">Que souhaitez-vous ajouter ?</h5>
+      <div class="row g-4 justify-content-center mb-5">
+
+        <div class="col-lg-3 col-md-6">
+          <div class="stat-card text-center p-4 h-100 cursor-pointer type-card" onclick="AddProduct.selectType('car-sale')" style="cursor:pointer;transition:all .2s;border:2px solid transparent;">
+            <div class="mb-3">
+              <div style="width:72px;height:72px;border-radius:20px;background:linear-gradient(135deg,#f59e0b,#d97706);margin:0 auto;display:flex;align-items:center;justify-content:center;">
+                <i class="bi bi-car-front-fill text-white" style="font-size:2rem;"></i>
+              </div>
+            </div>
+            <h5 class="fw-700 mb-2">Véhicule à vendre</h5>
+            <p class="text-muted small mb-0">Ajoutez une voiture au catalogue de vente avec photos, prix et caractéristiques</p>
+          </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+          <div class="stat-card text-center p-4 h-100 cursor-pointer type-card" onclick="AddProduct.selectType('car-rent')" style="cursor:pointer;transition:all .2s;border:2px solid transparent;">
+            <div class="mb-3">
+              <div style="width:72px;height:72px;border-radius:20px;background:linear-gradient(135deg,#3b82f6,#2563eb);margin:0 auto;display:flex;align-items:center;justify-content:center;">
+                <i class="bi bi-calendar-check-fill text-white" style="font-size:2rem;"></i>
+              </div>
+            </div>
+            <h5 class="fw-700 mb-2">Véhicule à louer</h5>
+            <p class="text-muted small mb-0">Ajoutez un véhicule disponible à la location avec tarif journalier</p>
+          </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+          <div class="stat-card text-center p-4 h-100 cursor-pointer type-card" onclick="AddProduct.selectType('accessory')" style="cursor:pointer;transition:all .2s;border:2px solid transparent;">
+            <div class="mb-3">
+              <div style="width:72px;height:72px;border-radius:20px;background:linear-gradient(135deg,#10b981,#059669);margin:0 auto;display:flex;align-items:center;justify-content:center;">
+                <i class="bi bi-bag-fill text-white" style="font-size:2rem;"></i>
+              </div>
+            </div>
+            <h5 class="fw-700 mb-2">Accessoire</h5>
+            <p class="text-muted small mb-0">Tapis, housses, systèmes audio, équipements et accessoires automobiles</p>
+          </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+          <div class="stat-card text-center p-4 h-100 cursor-pointer type-card" onclick="AddProduct.selectType('part')" style="cursor:pointer;transition:all .2s;border:2px solid transparent;">
+            <div class="mb-3">
+              <div style="width:72px;height:72px;border-radius:20px;background:linear-gradient(135deg,#8b5cf6,#7c3aed);margin:0 auto;display:flex;align-items:center;justify-content:center;">
+                <i class="bi bi-gear-fill text-white" style="font-size:2rem;"></i>
+              </div>
+            </div>
+            <h5 class="fw-700 mb-2">Pièce détachée</h5>
+            <p class="text-muted small mb-0">Pièces mécaniques, carrosserie, filtres et pièces de rechange</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ VEHICLE FORM ═══════ -->
+    <div id="formVehicle" class="d-none">
+      <div class="d-flex align-items-center gap-3 mb-4">
+        <button class="btn btn-sm btn-outline-secondary" onclick="AddProduct.back()"><i class="bi bi-arrow-left"></i></button>
+        <div>
+          <h5 class="fw-700 mb-0" id="vehicleFormTitle">Ajouter un véhicule à vendre</h5>
+          <small class="text-muted">Remplissez les informations du véhicule</small>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-lg-8">
+          <div class="stat-card mb-4">
+            <h6 class="fw-700 mb-3"><i class="bi bi-info-circle me-2 text-warning"></i>Informations générales</h6>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="cf-label">Marque *</label>
+                <select class="form-select cf-input" id="vBrand" required>
+                  <option value="">Sélectionner une marque</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="cf-label">Modèle *</label>
+                <select class="form-select cf-input" id="vModel" required>
+                  <option value="">D'abord choisir la marque</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="cf-label">Année *</label>
+                <input type="number" class="form-control cf-input" id="vYear" min="1990" max="2030" required placeholder="2023">
+              </div>
+              <div class="col-md-4">
+                <label class="cf-label">Couleur *</label>
+                <input type="text" class="form-control cf-input" id="vColor" placeholder="Ex: Noir Métallisé" required>
+              </div>
+              <div class="col-md-4">
+                <label class="cf-label">Kilométrage</label>
+                <div class="input-group">
+                  <input type="number" class="form-control cf-input" id="vMileage" placeholder="0" min="0">
+                  <span class="input-group-text">km</span>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <label class="cf-label">Carburant *</label>
+                <select class="form-select cf-input" id="vFuel" required>
+                  <option value="gasoline">Essence</option>
+                  <option value="diesel">Diesel</option>
+                  <option value="electric">Électrique</option>
+                  <option value="hybrid">Hybride</option>
+                  <option value="lpg">GPL</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="cf-label">Transmission *</label>
+                <select class="form-select cf-input" id="vTransmission" required>
+                  <option value="manual">Manuelle</option>
+                  <option value="automatic">Automatique</option>
+                  <option value="semi_auto">Semi-automatique</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="cf-label">Carrosserie *</label>
+                <select class="form-select cf-input" id="vBody" required>
+                  <option value="sedan">Berline</option>
+                  <option value="suv">SUV</option>
+                  <option value="coupe">Coupé</option>
+                  <option value="hatchback">Compacte</option>
+                  <option value="convertible">Cabriolet</option>
+                  <option value="wagon">Break</option>
+                  <option value="van">Fourgonnette</option>
+                  <option value="pickup">Pickup</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label class="cf-label">Puissance (CV)</label>
+                <input type="number" class="form-control cf-input" id="vPower" placeholder="150">
+              </div>
+              <div class="col-md-3">
+                <label class="cf-label">Portes</label>
+                <input type="number" class="form-control cf-input" id="vDoors" value="4" min="2" max="6">
+              </div>
+              <div class="col-md-3">
+                <label class="cf-label">Places</label>
+                <input type="number" class="form-control cf-input" id="vSeats" value="5" min="1" max="9">
+              </div>
+              <div class="col-md-3">
+                <label class="cf-label">Statut</label>
+                <select class="form-select cf-input" id="vStatus">
+                  <option value="available">Disponible</option>
+                  <option value="reserved">Réservé</option>
+                  <option value="maintenance">Maintenance</option>
+                </select>
+              </div>
+              <div class="col-12">
+                <label class="cf-label">Description</label>
+                <textarea class="form-control cf-input" id="vDescription" rows="4" placeholder="Décrivez le véhicule, ses options, son état général..."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="stat-card mb-4">
+            <h6 class="fw-700 mb-3"><i class="bi bi-currency-dinar me-2 text-warning"></i>Tarification</h6>
+            <div class="row g-3">
+              <div class="col-md-6" id="saleSection">
+                <label class="cf-label">Prix de vente (TND) *</label>
+                <div class="input-group">
+                  <input type="number" class="form-control cf-input" id="vPrice" step="100" min="0" placeholder="25000">
+                  <span class="input-group-text">TND</span>
+                </div>
+              </div>
+              <div class="col-md-6" id="rentSection">
+                <label class="cf-label">Prix location / jour (TND)</label>
+                <div class="input-group">
+                  <input type="number" class="form-control cf-input" id="vRentalPrice" step="5" min="0" placeholder="80">
+                  <span class="input-group-text">TND/j</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <h6 class="fw-700 mb-3"><i class="bi bi-shield-check me-2 text-warning"></i>Identifiants</h6>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="cf-label">VIN (châssis)</label>
+                <input type="text" class="form-control cf-input" id="vVin" placeholder="17 caractères" maxlength="17">
+              </div>
+              <div class="col-md-6">
+                <label class="cf-label">Immatriculation</label>
+                <input type="text" class="form-control cf-input" id="vReg" placeholder="AA-123-BB">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="stat-card mb-4">
+            <h6 class="fw-700 mb-3"><i class="bi bi-toggle-on me-2 text-warning"></i>Options</h6>
+            <div class="form-check form-switch mb-3">
+              <input class="form-check-input" type="checkbox" id="vFeatured">
+              <label class="form-check-label cf-label" for="vFeatured">
+                <i class="bi bi-star me-1 text-warning"></i>Voiture vedette
+                <div class="text-muted small fw-400">Mise en avant sur la page d'accueil</div>
+              </label>
+            </div>
+            <div class="form-check form-switch mb-3">
+              <input class="form-check-input" type="checkbox" id="vForSale" checked>
+              <label class="form-check-label cf-label" for="vForSale">
+                <i class="bi bi-tag me-1 text-success"></i>En vente
+              </label>
+            </div>
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="vForRent">
+              <label class="form-check-label cf-label" for="vForRent">
+                <i class="bi bi-calendar-check me-1 text-primary"></i>En location
+              </label>
+            </div>
+          </div>
+
+          <div class="stat-card mb-4">
+            <h6 class="fw-700 mb-3"><i class="bi bi-image me-2 text-warning"></i>Photos</h6>
+            <!-- Le <label for="vImages"> ouvre nativement l'explorateur de fichiers Windows -->
+            <label for="vImages" id="vImageZone" class="border border-dashed rounded-3 p-4 text-center d-block mb-0" style="border-style:dashed!important;cursor:pointer;">
+              <i class="bi bi-cloud-upload text-muted d-block" style="font-size:2rem;"></i>
+              <p class="text-muted small mb-2 mt-2">Cliquez pour ouvrir l'explorateur de fichiers<br><span class="text-muted" style="font-size:0.75rem;">JPG, PNG — sélection multiple possible</span></p>
+              <span class="btn btn-sm btn-warning fw-600"><i class="bi bi-folder2-open me-1"></i>Parcourir les fichiers…</span>
+            </label>
+            <input type="file" id="vImages" accept="image/*" multiple class="d-none">
+            <div id="vPreviewZone" class="d-flex flex-wrap gap-2 mt-2"></div>
+          </div>
+
+          <div class="stat-card">
+            <h6 class="fw-700 mb-3"><i class="bi bi-list-check me-2 text-warning"></i>Équipements</h6>
+            <div class="d-flex gap-2 mb-2">
+              <input type="text" class="form-control form-control-sm cf-input" id="featureInput" placeholder="Ex: Climatisation, GPS...">
+              <button class="btn btn-sm btn-warning" onclick="AddProduct.addFeature()"><i class="bi bi-plus-lg"></i></button>
+            </div>
+            <div id="featureList" class="d-flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-between mt-4">
+        <button class="btn btn-outline-secondary px-4" onclick="AddProduct.back()"><i class="bi bi-arrow-left me-2"></i>Retour</button>
+        <button class="btn btn-warning fw-700 px-5" onclick="AddProduct.saveVehicle()">
+          <i class="bi bi-check-lg me-2"></i>Enregistrer le véhicule
+        </button>
+      </div>
+    </div>
+
+    <!-- ═══════ ACCESSORY FORM ═══════ -->
+    <div id="formAccessory" class="d-none">
+      <div class="d-flex align-items-center gap-3 mb-4">
+        <button class="btn btn-sm btn-outline-secondary" onclick="AddProduct.back()"><i class="bi bi-arrow-left"></i></button>
+        <div>
+          <h5 class="fw-700 mb-0">Ajouter un accessoire</h5>
+          <small class="text-muted">Équipements, tapis, housses, audio...</small>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-lg-8">
+          <div class="stat-card mb-4">
+            <h6 class="fw-700 mb-3"><i class="bi bi-info-circle me-2 text-warning"></i>Détails de l'accessoire</h6>
+            <div class="row g-3">
+              <div class="col-md-8">
+                <label class="cf-label">Nom de l'accessoire *</label>
+                <input type="text" class="form-control cf-input" id="aName" placeholder="Ex: Tapis de sol premium en caoutchouc" required>
+              </div>
+              <div class="col-md-4">
+                <label class="cf-label">Référence</label>
+                <input type="text" class="form-control cf-input" id="aSku" placeholder="REF-001">
+              </div>
+              <div class="col-md-6">
+                <label class="cf-label">Catégorie *</label>
+                <select class="form-select cf-input" id="aCategory" required>
+                  <option value="">Chargement…</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="cf-label">Marque fabricant</label>
+                <input type="text" class="form-control cf-input" id="aBrand" placeholder="Ex: Bosch, Michelin...">
+              </div>
+              <div class="col-12">
+                <label class="cf-label">Description *</label>
+                <textarea class="form-control cf-input" id="aDescription" rows="4" placeholder="Décrivez l'accessoire, sa compatibilité, ses caractéristiques..." required></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <h6 class="fw-700 mb-3"><i class="bi bi-currency-dinar me-2 text-warning"></i>Prix et stock</h6>
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label class="cf-label">Prix de vente (TND) *</label>
+                <div class="input-group">
+                  <input type="number" class="form-control cf-input" id="aPrice" step="0.01" min="0" placeholder="49.99" required>
+                  <span class="input-group-text">TND</span>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <label class="cf-label">Prix promotionnel (TND)</label>
+                <div class="input-group">
+                  <input type="number" class="form-control cf-input" id="aPromoPrice" step="0.01" min="0" placeholder="39.99">
+                  <span class="input-group-text">TND</span>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <label class="cf-label">Quantité en stock *</label>
+                <input type="number" class="form-control cf-input" id="aStock" min="0" placeholder="10" required>
+              </div>
+              <div class="col-md-6">
+                <label class="cf-label">Alerte stock bas (qté)</label>
+                <input type="number" class="form-control cf-input" id="aLowStock" min="0" placeholder="3">
+              </div>
+              <div class="col-md-6">
+                <label class="cf-label">Poids (kg)</label>
+                <div class="input-group">
+                  <input type="number" class="form-control cf-input" id="aWeight" step="0.1" min="0" placeholder="1.5">
+                  <span class="input-group-text">kg</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="stat-card mb-4">
+            <h6 class="fw-700 mb-3"><i class="bi bi-image me-2 text-warning"></i>Photo du produit</h6>
+            <div class="border border-dashed rounded-3 p-4 text-center" style="border-style:dashed!important;cursor:pointer;" onclick="document.getElementById('aImage').click()">
+              <div id="aImgPreview">
+                <i class="bi bi-cloud-upload text-muted" style="font-size:2rem;"></i>
+                <p class="text-muted small mb-0 mt-2">Cliquez pour ajouter une photo</p>
+              </div>
+            </div>
+            <input type="file" id="aImage" accept="image/*" class="d-none">
+          </div>
+
+          <div class="stat-card">
+            <h6 class="fw-700 mb-3"><i class="bi bi-toggle-on me-2 text-warning"></i>Options</h6>
+            <div class="form-check form-switch mb-3">
+              <input class="form-check-input" type="checkbox" id="aActive" checked>
+              <label class="form-check-label cf-label" for="aActive">
+                <i class="bi bi-eye me-1 text-success"></i>Visible en boutique
+              </label>
+            </div>
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="aFeatured">
+              <label class="form-check-label cf-label" for="aFeatured">
+                <i class="bi bi-star me-1 text-warning"></i>Accessoire vedette
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-between mt-4">
+        <button class="btn btn-outline-secondary px-4" onclick="AddProduct.back()"><i class="bi bi-arrow-left me-2"></i>Retour</button>
+        <button class="btn btn-warning fw-700 px-5" onclick="AddProduct.saveAccessory()">
+          <i class="bi bi-check-lg me-2"></i>Enregistrer l'accessoire
+        </button>
+      </div>
+    </div>
+
+    <!-- ═══════ PART FORM ═══════ -->
+    <div id="formPart" class="d-none">
+      <div class="d-flex align-items-center gap-3 mb-4">
+        <button class="btn btn-sm btn-outline-secondary" onclick="AddProduct.back()"><i class="bi bi-arrow-left"></i></button>
+        <div>
+          <h5 class="fw-700 mb-0">Ajouter une pièce détachée</h5>
+          <small class="text-muted">Pièces mécaniques, carrosserie, filtres...</small>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-lg-8">
+          <div class="stat-card mb-4">
+            <h6 class="fw-700 mb-3"><i class="bi bi-info-circle me-2 text-warning"></i>Informations de la pièce</h6>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="cf-label">Nom de la pièce *</label>
+                <input type="text" class="form-control cf-input" id="pName" placeholder="Ex: Filtre à huile Bosch" required>
+              </div>
+              <div class="col-md-3">
+                <label class="cf-label">Référence *</label>
+                <input type="text" class="form-control cf-input" id="pRef" placeholder="REF-12345" required>
+              </div>
+              <div class="col-md-3">
+                <label class="cf-label">Réf. OEM</label>
+                <input type="text" class="form-control cf-input" id="pOem" placeholder="OEM-12345">
+              </div>
+              <div class="col-md-6">
+                <label class="cf-label">Catégorie *</label>
+                <select class="form-select cf-input" id="pCategory" required>
+                  <option value="">Chargement…</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="cf-label">Fabricant</label>
+                <input type="text" class="form-control cf-input" id="pBrand" placeholder="Ex: Bosch, SKF...">
+              </div>
+              <div class="col-md-6">
+                <label class="cf-label">Marques compatibles</label>
+                <input type="text" class="form-control cf-input" id="pCompat" placeholder="Ex: Peugeot, Renault, VW">
+              </div>
+              <div class="col-md-6">
+                <label class="cf-label">Emplacement entrepôt</label>
+                <input type="text" class="form-control cf-input" id="pLocation" placeholder="Ex: Rayon A, Étagère 3">
+              </div>
+              <div class="col-12">
+                <label class="cf-label">Description</label>
+                <textarea class="form-control cf-input" id="pDescription" rows="3" placeholder="Compatibilité, dimensions, caractéristiques techniques..."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <h6 class="fw-700 mb-3"><i class="bi bi-currency-dinar me-2 text-warning"></i>Prix et stock</h6>
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label class="cf-label">Prix de vente (TND) *</label>
+                <div class="input-group">
+                  <input type="number" class="form-control cf-input" id="pPrice" step="0.01" min="0" placeholder="24.90" required>
+                  <span class="input-group-text">TND</span>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <label class="cf-label">Prix d'achat (TND)</label>
+                <div class="input-group">
+                  <input type="number" class="form-control cf-input" id="pCostPrice" step="0.01" min="0" placeholder="12.00">
+                  <span class="input-group-text">TND</span>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <label class="cf-label">Quantité en stock *</label>
+                <input type="number" class="form-control cf-input" id="pStock" min="0" placeholder="50" required>
+              </div>
+              <div class="col-md-6">
+                <label class="cf-label">Seuil d'alerte (stock bas)</label>
+                <input type="number" class="form-control cf-input" id="pMinStock" min="0" placeholder="5">
+              </div>
+              <div class="col-md-6">
+                <label class="cf-label">Poids (kg)</label>
+                <div class="input-group">
+                  <input type="number" class="form-control cf-input" id="pWeight" step="0.01" min="0" placeholder="0.35">
+                  <span class="input-group-text">kg</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="stat-card mb-4">
+            <h6 class="fw-700 mb-3"><i class="bi bi-image me-2 text-warning"></i>Photo</h6>
+            <div class="border border-dashed rounded-3 p-4 text-center" style="border-style:dashed!important;cursor:pointer;" onclick="document.getElementById('pImage').click()">
+              <div id="pImgPreview">
+                <i class="bi bi-cloud-upload text-muted" style="font-size:2rem;"></i>
+                <p class="text-muted small mb-0 mt-2">Cliquez pour ajouter une photo</p>
+              </div>
+            </div>
+            <input type="file" id="pImage" accept="image/*" class="d-none">
+          </div>
+
+          <div class="stat-card">
+            <h6 class="fw-700 mb-3"><i class="bi bi-toggle-on me-2 text-warning"></i>Options</h6>
+            <div class="form-check form-switch mb-3">
+              <input class="form-check-input" type="checkbox" id="pActive" checked>
+              <label class="form-check-label cf-label" for="pActive">
+                <i class="bi bi-eye me-1 text-success"></i>Visible en boutique
+              </label>
+            </div>
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="pOriginal">
+              <label class="form-check-label cf-label" for="pOriginal">
+                <i class="bi bi-patch-check me-1 text-primary"></i>Pièce d'origine (OEM)
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-between mt-4">
+        <button class="btn btn-outline-secondary px-4" onclick="AddProduct.back()"><i class="bi bi-arrow-left me-2"></i>Retour</button>
+        <button class="btn btn-warning fw-700 px-5" onclick="AddProduct.savePart()">
+          <i class="bi bi-check-lg me-2"></i>Enregistrer la pièce
+        </button>
+      </div>
+    </div>
+
+  </div><!-- /dashboard-content -->
+</div><!-- /dashboard-main -->
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const AddProduct = {
+  currentType: null,
+  features: [],
+
+  async init() {
+    if (!Auth.isAdmin()) { window.location.href = '/connexion/'; return; }
+    document.getElementById('sidebarLogout')?.addEventListener('click', e => { e.preventDefault(); Auth.logout(); });
+    await this.loadBrands();
+    await this.loadCategories();
+    this.bindImagePreviews();
+
+    // Type cards hover effect
+    document.querySelectorAll('.type-card').forEach(card => {
+      card.addEventListener('mouseenter', () => { card.style.borderColor = 'var(--cf-gold)'; card.style.transform = 'translateY(-4px)'; });
+      card.addEventListener('mouseleave', () => { card.style.borderColor = 'transparent'; card.style.transform = 'translateY(0)'; });
+    });
+  },
+
+  async loadBrands() {
+    try {
+      const data = await API.get('/cars/brands/');
+      const brands = data.results || data;
+      const sel = document.getElementById('vBrand');
+      if (!sel) return;
+      brands.forEach(b => sel.innerHTML += `<option value="${b.id}">${b.name}</option>`);
+      sel.addEventListener('change', async function() {
+        const mSel = document.getElementById('vModel');
+        mSel.innerHTML = '<option value="">Choisir un modèle</option>';
+        if (!this.value) return;
+        const models = await API.get('/cars/models/', { brand: this.value });
+        (models.results || models).forEach(m => mSel.innerHTML += `<option value="${m.id}">${m.name}</option>`);
+      });
+    } catch {}
+  },
+
+  /** Charge les vraies catégories (avec leurs IDs) depuis l'API.
+   *  Avant : les <option> étaient codées en dur ("interior"...) → la clé
+   *  étrangère category était invalide et la création échouait. */
+  async loadCategories() {
+    try {
+      const acc = await API.get('/accessories/categories/');
+      const aSel = document.getElementById('aCategory');
+      if (aSel) {
+        aSel.innerHTML = '<option value="">Sélectionner</option>';
+        (acc.results || acc).forEach(c => aSel.innerHTML += `<option value="${c.id}">${c.name}</option>`);
+      }
+    } catch { document.getElementById('aCategory').innerHTML = '<option value="">Erreur de chargement</option>'; }
+    try {
+      const parts = await API.get('/parts/categories/');
+      const pSel = document.getElementById('pCategory');
+      if (pSel) {
+        pSel.innerHTML = '<option value="">Sélectionner</option>';
+        (parts.results || parts).forEach(c => pSel.innerHTML += `<option value="${c.id}">${c.name}</option>`);
+      }
+    } catch { document.getElementById('pCategory').innerHTML = '<option value="">Erreur de chargement</option>'; }
+  },
+
+  /** Affiche/masque un état de chargement sur un bouton d'enregistrement. */
+  _setLoading(btn, loading, label) {
+    if (!btn) return;
+    if (loading) {
+      btn.dataset.html = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Enregistrement…';
+    } else {
+      btn.disabled = false;
+      btn.innerHTML = btn.dataset.html || label;
+    }
+  },
+
+  bindImagePreviews() {
+    // Vehicle multi-image preview
+    document.getElementById('vImages')?.addEventListener('change', (e) => {
+      const zone = document.getElementById('vPreviewZone');
+      zone.innerHTML = '';
+      Array.from(e.target.files).forEach(file => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const div = document.createElement('div');
+          div.style.cssText = 'position:relative;width:80px;height:60px;border-radius:8px;overflow:hidden;';
+          div.innerHTML = `<img src="${ev.target.result}" style="width:100%;height:100%;object-fit:cover;">`;
+          zone.appendChild(div);
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+
+    // Single image previews
+    ['aImage', 'pImage'].forEach(id => {
+      document.getElementById(id)?.addEventListener('change', (e) => {
+        const previewId = id === 'aImage' ? 'aImgPreview' : 'pImgPreview';
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          document.getElementById(previewId).innerHTML = `
+            <img src="${ev.target.result}" style="width:100%;height:150px;object-fit:cover;border-radius:8px;">`;
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+  },
+
+  selectType(type) {
+    this.currentType = type;
+    document.getElementById('typeSelector').classList.add('d-none');
+
+    if (type === 'car-sale') {
+      document.getElementById('vehicleFormTitle').textContent = 'Ajouter un véhicule à vendre';
+      document.getElementById('vForSale').checked = true;
+      document.getElementById('vForRent').checked = false;
+      document.getElementById('saleSection').classList.remove('d-none');
+      document.getElementById('rentSection').classList.add('d-none');
+      document.getElementById('formVehicle').classList.remove('d-none');
+    } else if (type === 'car-rent') {
+      document.getElementById('vehicleFormTitle').textContent = 'Ajouter un véhicule à louer';
+      document.getElementById('vForSale').checked = false;
+      document.getElementById('vForRent').checked = true;
+      document.getElementById('rentSection').classList.remove('d-none');
+      document.getElementById('saleSection').classList.add('d-none');
+      document.getElementById('formVehicle').classList.remove('d-none');
+    } else if (type === 'accessory') {
+      document.getElementById('formAccessory').classList.remove('d-none');
+    } else if (type === 'part') {
+      document.getElementById('formPart').classList.remove('d-none');
+    }
+  },
+
+  back() {
+    ['formVehicle','formAccessory','formPart'].forEach(id => document.getElementById(id).classList.add('d-none'));
+    document.getElementById('typeSelector').classList.remove('d-none');
+    this.currentType = null;
+  },
+
+  addFeature() {
+    const input = document.getElementById('featureInput');
+    const val = input.value.trim();
+    if (!val) return;
+    this.features.push(val);
+    input.value = '';
+    this.renderFeatures();
+  },
+
+  renderFeatures() {
+    document.getElementById('featureList').innerHTML = this.features.map((f, i) => `
+      <span class="badge bg-light text-dark border d-flex align-items-center gap-1 py-2 px-3">
+        ${f}
+        <button type="button" class="btn-close ms-1" style="font-size:0.6rem;" onclick="AddProduct.removeFeature(${i})"></button>
+      </span>`).join('');
+  },
+
+  removeFeature(i) {
+    this.features.splice(i, 1);
+    this.renderFeatures();
+  },
+
+  async saveVehicle() {
+    // Noms de champs alignés sur CarDetailSerializer (brand_id, model_id...)
+    const payload = {
+      brand_id: document.getElementById('vBrand').value,
+      model_id: document.getElementById('vModel').value,
+      year: parseInt(document.getElementById('vYear').value),
+      color: document.getElementById('vColor').value,
+      fuel_type: document.getElementById('vFuel').value,
+      transmission: document.getElementById('vTransmission').value,
+      body_type: document.getElementById('vBody').value,
+      mileage: parseInt(document.getElementById('vMileage').value || 0),
+      power_hp: parseInt(document.getElementById('vPower').value || 0) || null,
+      doors: parseInt(document.getElementById('vDoors').value || 4),
+      seats: parseInt(document.getElementById('vSeats').value || 5),
+      price: parseFloat(document.getElementById('vPrice').value || 0),
+      rental_price_per_day: parseFloat(document.getElementById('vRentalPrice').value) || null,
+      status: document.getElementById('vStatus').value,
+      vin: document.getElementById('vVin').value || null,
+      registration: document.getElementById('vReg').value,
+      description: document.getElementById('vDescription').value,
+      is_featured: document.getElementById('vFeatured').checked,
+      is_for_sale: document.getElementById('vForSale').checked,
+      is_for_rent: document.getElementById('vForRent').checked,
+    };
+
+    // Validations côté client
+    if (!payload.brand_id || !payload.model_id || !payload.year || !payload.color) {
+      Toast.error('Veuillez remplir les champs obligatoires (marque, modèle, année, couleur).');
+      return;
+    }
+    if (payload.is_for_rent && !payload.rental_price_per_day) {
+      Toast.error('Un véhicule en location doit avoir un tarif journalier.');
+      return;
+    }
+    if (payload.is_for_sale && !payload.price) {
+      Toast.error('Un véhicule en vente doit avoir un prix.');
+      return;
+    }
+
+    const btn = document.querySelector('[onclick*="saveVehicle"]');
+    this._setLoading(btn, true);
+    try {
+      // 1) Création du véhicule (route corrigée : /cars/create/)
+      const created = await API.post('/cars/create/', payload);
+
+      // 2) Upload des images sélectionnées vers /cars/{id}/images/
+      const files = document.getElementById('vImages').files;
+      if (files && files.length) {
+        const fd = new FormData();
+        Array.from(files).forEach(f => fd.append('images', f));
+        fd.append('is_main', 'true');
+        try {
+          await API.upload(`/cars/${created.id}/images/`, fd);
+        } catch {
+          Toast.warning('Véhicule créé, mais erreur sur l\'upload des photos.');
+        }
+      }
+
+      Toast.success('Véhicule ajouté avec succès !');
+      setTimeout(() => window.location.href = '/dashboard/voitures/', 1000);
+    } catch (e) {
+      const msgs = Object.values(e.data || {}).flat().join(' ');
+      Toast.error(msgs || 'Erreur lors de l\'enregistrement.');
+      this._setLoading(btn, false, '<i class="bi bi-check-lg me-2"></i>Enregistrer le véhicule');
+    }
+  },
+
+  async saveAccessory() {
+    // Noms de champs alignés sur AccessorySerializer (reference, stock, min_stock, weight_kg)
+    let reference = document.getElementById('aSku').value.trim();
+    if (!reference) reference = 'ACC-' + Date.now().toString(36).toUpperCase();
+
+    const payload = {
+      category: document.getElementById('aCategory').value,   // ID de catégorie réel
+      name: document.getElementById('aName').value.trim(),
+      reference: reference,
+      brand: document.getElementById('aBrand').value.trim(),
+      description: document.getElementById('aDescription').value.trim(),
+      price: parseFloat(document.getElementById('aPrice').value),
+      stock: parseInt(document.getElementById('aStock').value || 0),
+      min_stock: parseInt(document.getElementById('aLowStock').value || 5),
+      weight_kg: parseFloat(document.getElementById('aWeight').value) || '',
+      is_active: document.getElementById('aActive').checked,
+    };
+
+    if (!payload.name || !payload.category || !payload.description || !payload.price) {
+      Toast.error('Veuillez remplir les champs obligatoires (nom, catégorie, description, prix).');
+      return;
+    }
+
+    const btn = document.querySelector('[onclick*="saveAccessory"]');
+    this._setLoading(btn, true);
+    try {
+      const formData = new FormData();
+      Object.entries(payload).forEach(([k, v]) => {
+        if (v !== null && v !== undefined && v !== '') formData.append(k, v);
+      });
+      const imgFile = document.getElementById('aImage').files[0];
+      if (imgFile) formData.append('image', imgFile);
+
+      // Route corrigée : /accessories/create/ (et non /accessories/)
+      await API.upload('/accessories/create/', formData);
+      Toast.success('Accessoire ajouté avec succès !');
+      setTimeout(() => window.location.href = '/dashboard/accessoires/', 1000);
+    } catch (e) {
+      const msgs = Object.values(e.data || {}).flat().join(' ');
+      Toast.error(msgs || 'Erreur lors de l\'enregistrement.');
+      this._setLoading(btn, false, '<i class="bi bi-check-lg me-2"></i>Enregistrer l\'accessoire');
+    }
+  },
+
+  async savePart() {
+    // Noms de champs alignés sur SparePartSerializer (reference obligatoire, brand, stock...)
+    const payload = {
+      category: document.getElementById('pCategory').value,   // ID de catégorie réel
+      name: document.getElementById('pName').value.trim(),
+      reference: document.getElementById('pRef').value.trim(),
+      oem_reference: document.getElementById('pOem').value.trim(),
+      brand: document.getElementById('pBrand').value.trim(),
+      description: document.getElementById('pDescription').value.trim(),
+      price: parseFloat(document.getElementById('pPrice').value),
+      stock: parseInt(document.getElementById('pStock').value || 0),
+      min_stock: parseInt(document.getElementById('pMinStock').value || 3),
+      weight_kg: parseFloat(document.getElementById('pWeight').value) || '',
+      is_active: document.getElementById('pActive').checked,
+    };
+
+    if (!payload.name || !payload.reference || !payload.category || !payload.price) {
+      Toast.error('Veuillez remplir les champs obligatoires (nom, référence, catégorie, prix).');
+      return;
+    }
+
+    const btn = document.querySelector('[onclick*="savePart"]');
+    this._setLoading(btn, true);
+    try {
+      const formData = new FormData();
+      Object.entries(payload).forEach(([k, v]) => {
+        if (v !== null && v !== undefined && v !== '') formData.append(k, v);
+      });
+      const imgFile = document.getElementById('pImage').files[0];
+      if (imgFile) formData.append('image', imgFile);
+
+      // Route corrigée : /parts/create/ (et non /parts/)
+      await API.upload('/parts/create/', formData);
+      Toast.success('Pièce ajoutée avec succès !');
+      setTimeout(() => window.location.href = '/dashboard/pieces/', 1000);
+    } catch (e) {
+      const msgs = Object.values(e.data || {}).flat().join(' ');
+      Toast.error(msgs || 'Erreur lors de l\'enregistrement.');
+      this._setLoading(btn, false, '<i class="bi bi-check-lg me-2"></i>Enregistrer la pièce');
+    }
+  }
+};
+
+// Allow Enter key to add features
+document.addEventListener('DOMContentLoaded', () => {
+  AddProduct.init();
+  document.getElementById('featureInput')?.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); AddProduct.addFeature(); }
+  });
+  // vForSale / vForRent : choix EXCLUSIF (une voiture est en vente OU en location)
+  const vSale = document.getElementById('vForSale');
+  const vRent = document.getElementById('vForRent');
+  vSale?.addEventListener('change', function() {
+    if (this.checked) vRent.checked = false;
+    document.getElementById('saleSection').classList.toggle('d-none', !this.checked);
+    document.getElementById('rentSection').classList.toggle('d-none', !vRent.checked);
+  });
+  vRent?.addEventListener('change', function() {
+    if (this.checked) vSale.checked = false;
+    document.getElementById('rentSection').classList.toggle('d-none', !this.checked);
+    document.getElementById('saleSection').classList.toggle('d-none', !vSale.checked);
+  });
+});
+</script>
+{% endblock %}

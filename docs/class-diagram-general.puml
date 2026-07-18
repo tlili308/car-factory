@@ -1,0 +1,255 @@
+@startuml Class_CarFactory
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+title Diagramme de classes (général) - Car Factory
+
+' ====================== UTILISATEURS ======================
+abstract class User {
+  +id: UUID
+  +email: string
+  +password: string
+  +first_name: string
+  +last_name: string
+  +phone: string
+  +role: Role
+  +date_joined: datetime
+  +is_active: bool
+  --
+  +login()
+  +logout()
+  +update_profile()
+}
+
+enum Role {
+  ADMIN
+  EMPLOYEE
+  CLIENT
+}
+
+class Client {
+  +address: string
+  +city: string
+  +loyalty_points: int
+}
+
+class Employee {
+  +matricule: string
+  +specialty: string
+  +hire_date: date
+  +salary: decimal
+}
+
+class Admin {
+  +permissions: list
+}
+
+User <|-- Client
+User <|-- Employee
+User <|-- Admin
+
+' ====================== CATALOGUE ======================
+abstract class Product {
+  +id: UUID
+  +name: string
+  +slug: string
+  +description: text
+  +price: decimal
+  +stock: int
+  +image: string
+  +created_at: datetime
+  --
+  +is_available(): bool
+}
+
+class Car {
+  +brand: string
+  +model: string
+  +year: int
+  +mileage: int
+  +fuel_type: string
+  +transmission: string
+  +color: string
+  +is_for_sale: bool
+  +is_for_rent: bool
+  +daily_rent_price: decimal
+}
+
+class Accessory {
+  +category: string
+  +brand: string
+}
+
+class Part {
+  +reference: string
+  +compatible_brands: list
+  +compatible_models: list
+}
+
+Product <|-- Car
+Product <|-- Accessory
+Product <|-- Part
+
+' ====================== COMMANDE & PANIER ======================
+class Cart {
+  +id: UUID
+  +created_at: datetime
+  --
+  +add_item(p: Product, qty)
+  +remove_item(p: Product)
+  +total(): decimal
+}
+
+class CartItem {
+  +quantity: int
+  +unit_price: decimal
+}
+
+class Order {
+  +id: UUID
+  +reference: string
+  +status: OrderStatus
+  +total_amount: decimal
+  +created_at: datetime
+  --
+  +confirm()
+  +cancel()
+}
+
+class OrderItem {
+  +quantity: int
+  +unit_price: decimal
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+' ====================== LOCATION ======================
+class Rental {
+  +id: UUID
+  +start_date: date
+  +end_date: date
+  +total_price: decimal
+  +status: RentalStatus
+  --
+  +compute_price(): decimal
+  +cancel()
+}
+
+enum RentalStatus {
+  RESERVED
+  ONGOING
+  COMPLETED
+  CANCELLED
+}
+
+' ====================== REPARATION ======================
+class Repair {
+  +id: UUID
+  +description: text
+  +status: RepairStatus
+  +estimated_cost: decimal
+  +final_cost: decimal
+  +requested_at: datetime
+  +completed_at: datetime
+  --
+  +assign(emp: Employee)
+  +update_status(s: RepairStatus)
+}
+
+enum RepairStatus {
+  REQUESTED
+  DIAGNOSED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+class RepairStatusHistory {
+  +status: RepairStatus
+  +changed_at: datetime
+  +comment: text
+}
+
+' ====================== RENDEZ-VOUS ======================
+class Appointment {
+  +id: UUID
+  +date: datetime
+  +reason: string
+  +status: string
+}
+
+' ====================== PAIEMENT ======================
+class Payment {
+  +id: UUID
+  +amount: decimal
+  +method: PaymentMethod
+  +status: string
+  +transaction_id: string
+  +paid_at: datetime
+}
+
+class Invoice {
+  +id: UUID
+  +number: string
+  +issued_at: datetime
+  +pdf_url: string
+}
+
+enum PaymentMethod {
+  CARD
+  CASH
+  STRIPE
+  TRANSFER
+}
+
+' ====================== AUTRES ======================
+class Review {
+  +id: UUID
+  +rating: int
+  +comment: text
+  +created_at: datetime
+}
+
+class Notification {
+  +id: UUID
+  +title: string
+  +message: text
+  +is_read: bool
+  +created_at: datetime
+}
+
+' ====================== RELATIONS ======================
+Client "1" -- "0..1" Cart
+Cart "1" *-- "0..*" CartItem
+CartItem "0..*" -- "1" Product
+
+Client "1" -- "0..*" Order
+Order "1" *-- "1..*" OrderItem
+OrderItem "0..*" -- "1" Product
+Order "1" -- "0..1" Payment
+Payment "1" -- "0..1" Invoice
+
+Client "1" -- "0..*" Rental
+Rental "0..*" -- "1" Car
+Rental "1" -- "0..1" Payment
+
+Client "1" -- "0..*" Repair
+Repair "0..*" -- "0..1" Car
+Repair "0..*" -- "0..1" Employee
+Repair "1" *-- "0..*" RepairStatusHistory
+Repair "1" -- "0..1" Payment
+
+Client "1" -- "0..*" Appointment
+Appointment "0..*" -- "0..1" Employee
+
+Client "1" -- "0..*" Review
+Review "0..*" -- "1" Product
+
+User "1" -- "0..*" Notification
+
+@enduml

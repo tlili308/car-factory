@@ -1,0 +1,224 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Clients - Admin Car Factory{% endblock %}
+{% block content %}
+<div class="d-flex" style="min-height:100vh;">
+  <nav class="d-none d-lg-flex flex-column" style="width:260px;min-height:100vh;background:linear-gradient(180deg,#0f172a,#1e3a5f);position:fixed;top:0;left:0;z-index:100;padding-top:4rem;">
+    <div class="px-3 py-3 border-bottom border-white border-opacity-10">
+      <div class="d-flex align-items-center gap-2">
+        <div class="rounded-circle bg-warning d-flex align-items-center justify-content-center" style="width:36px;height:36px;"><i class="bi bi-shield-check text-dark fw-bold"></i></div>
+        <div><div class="text-white fw-700 small">Administration</div><div class="text-warning" style="font-size:0.7rem;">Car Factory</div></div>
+      </div>
+    </div>
+    <div class="flex-grow-1 py-2">
+      <a href="/dashboard/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-grid"></i><span class="small">Tableau de bord</span></a>
+      <a href="/dashboard/voitures/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-car-front"></i><span class="small">Voitures</span></a>
+      <a href="/dashboard/commandes/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-bag-check"></i><span class="small">Commandes</span></a>
+      <a href="/dashboard/locations/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-calendar-check"></i><span class="small">Locations</span></a>
+      <a href="/dashboard/reparations/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-tools"></i><span class="small">Réparations</span></a>
+      <a href="/dashboard/rendez-vous/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-calendar3"></i><span class="small">Rendez-vous</span></a>
+      <a href="/dashboard/accessoires/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-bag"></i><span class="small">Accessoires</span></a>
+      <a href="/dashboard/pieces/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-gear-wide"></i><span class="small">Pièces</span></a>
+      <a href="/dashboard/employes/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-person-badge"></i><span class="small">Employés</span></a>
+      <a href="/dashboard/clients/" class="d-flex align-items-center gap-2 px-3 py-2 text-white text-decoration-none" style="background:rgba(245,166,35,0.15);border-left:3px solid var(--cf-gold);"><i class="bi bi-people text-warning"></i><span class="small fw-600">Clients</span></a>
+      <a href="/dashboard/paiements/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-credit-card"></i><span class="small">Paiements</span></a>
+      <a href="/dashboard/avis/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-star"></i><span class="small">Avis</span></a>
+    </div>
+    <div class="px-3 py-3 border-top border-white border-opacity-10">
+      <a href="/dashboard/ajouter/" class="btn btn-warning w-100 fw-700 py-2" style="border-radius:12px;">
+        <i class="bi bi-plus-circle-fill me-2"></i>Ajouter un produit
+      </a>
+    </div>
+  </nav>
+  <div class="flex-grow-1" style="margin-left:260px;">
+    <div style="background:linear-gradient(135deg,#0f172a,#1e3a5f);padding:2rem 2rem 1.5rem;">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h1 class="text-white fw-800 mb-0 h4"><i class="bi bi-people me-2 text-warning"></i>Gestion des Clients</h1>
+          <p class="text-secondary mb-0 small">Consultez et gérez les comptes clients</p>
+        </div>
+        <button class="btn btn-outline-warning btn-sm" onclick="ClientAdmin.export()"><i class="bi bi-download me-1"></i>Exporter CSV</button>
+      </div>
+    </div>
+    <div class="p-4">
+      <div class="row g-3 mb-4">
+        <div class="col-md-3"><div class="stat-card"><div class="stat-value" id="cStatTotal">-</div><div class="stat-label">Total clients</div></div></div>
+        <div class="col-md-3"><div class="stat-card"><div class="stat-value" id="cStatNew">-</div><div class="stat-label">Nouveaux ce mois</div></div></div>
+        <div class="col-md-3"><div class="stat-card"><div class="stat-value" id="cStatOrders">-</div><div class="stat-label">Commandes total</div></div></div>
+        <div class="col-md-3"><div class="stat-card"><div class="stat-value" id="cStatRevenue">-</div><div class="stat-label">CA clients</div></div></div>
+      </div>
+      <div class="cf-form-card mb-3">
+        <div class="row g-2">
+          <div class="col-md-5"><input type="text" class="form-control cf-input" id="cSearch" placeholder="Nom, email, téléphone..."></div>
+          <div class="col-md-3">
+            <select class="form-select cf-input" id="cSortBy">
+              <option value="-date_joined">Plus récents</option>
+              <option value="date_joined">Plus anciens</option>
+              <option value="last_name">Nom A-Z</option>
+              <option value="-total_orders">Plus de commandes</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <select class="form-select cf-input" id="cActiveFilter">
+              <option value="">Tous</option>
+              <option value="true">Actifs</option>
+              <option value="false">Inactifs</option>
+            </select>
+          </div>
+          <div class="col-md-2"><button class="btn btn-outline-secondary w-100" onclick="ClientAdmin.load()"><i class="bi bi-search"></i></button></div>
+        </div>
+      </div>
+      <div class="cf-form-card p-0 overflow-hidden">
+        <table class="table cf-table mb-0">
+          <thead>
+            <tr><th>#</th><th>Client</th><th>Téléphone</th><th>Inscrit le</th><th>Commandes</th><th>CA total</th><th>Statut</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="clientBody">
+            <tr><td colspan="8" class="text-center py-4"><div class="loading-spinner mx-auto" style="width:30px;height:30px;border-color:rgba(245,166,35,0.3);border-top-color:var(--cf-gold);"></div></td></tr>
+          </tbody>
+        </table>
+        <div id="clientPagination" class="p-3"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Client Detail Modal -->
+<div class="modal fade" id="clientDetailModal" tabindex="-1">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content" style="background:#1a2744;border:1px solid rgba(255,255,255,0.1);">
+      <div class="modal-header border-bottom border-white border-opacity-10">
+        <h5 class="modal-title text-white fw-700">Profil Client</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="clientDetailBody">
+        <div class="text-center py-4"><div class="loading-spinner mx-auto" style="width:30px;height:30px;border-color:rgba(245,166,35,0.3);border-top-color:var(--cf-gold);"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (!Auth.isAuthenticated() || Auth.getUser()?.role !== 'admin') { window.location.href = '/connexion/'; return; }
+  ClientAdmin.init();
+});
+
+const ClientAdmin = {
+  page: 1, filters: {},
+  async init() {
+    await this.loadStats();
+    await this.load();
+    let t;
+    document.getElementById('cSearch').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { this.filters.search = e.target.value; this.page=1; this.load(); }, 400); });
+    document.getElementById('cSortBy').addEventListener('change', e => { this.filters.ordering = e.target.value; this.page=1; this.load(); });
+    document.getElementById('cActiveFilter').addEventListener('change', e => { this.filters.is_active = e.target.value; this.page=1; this.load(); });
+  },
+  async loadStats() {
+    try {
+      const data = await API.get('/accounts/users/stats/');
+      document.getElementById('cStatTotal').textContent = data.total_clients ?? '-';
+      document.getElementById('cStatNew').textContent = data.new_this_month ?? '-';
+      document.getElementById('cStatOrders').textContent = data.total_orders ?? '-';
+      document.getElementById('cStatRevenue').textContent = data.total_revenue ? Number(data.total_revenue).toLocaleString('fr-TN')+' TND' : '-';
+    } catch {}
+  },
+  async load() {
+    const body = document.getElementById('clientBody');
+    body.innerHTML = '<tr><td colspan="8" class="text-center py-4"><div class="loading-spinner mx-auto" style="width:30px;height:30px;border-color:rgba(245,166,35,0.3);border-top-color:var(--cf-gold);"></div></td></tr>';
+    try {
+      const data = await API.get('/accounts/users/', { ...this.filters, role: 'client', page: this.page });
+      const rows = data.results || data;
+      if (!rows.length) { body.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted">Aucun client trouvé</td></tr>'; return; }
+      body.innerHTML = rows.map(c => `
+        <tr>
+          <td class="text-muted small">#${c.id}</td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <div class="rounded-circle d-flex align-items-center justify-content-center" style="width:32px;height:32px;flex-shrink:0;background:rgba(245,166,35,0.2);"><span class="fw-700 text-warning small">${(c.full_name||'?')[0].toUpperCase()}</span></div>
+              <div>
+                <div class="fw-600 text-white small">${c.full_name || c.username}</div>
+                <div class="text-muted" style="font-size:0.72rem;">${c.email}</div>
+              </div>
+            </div>
+          </td>
+          <td class="text-muted small">${c.phone||'-'}</td>
+          <td class="text-muted small">${new Date(c.date_joined).toLocaleDateString('fr-TN')}</td>
+          <td><span class="badge bg-primary bg-opacity-20 text-primary border border-primary border-opacity-25">${c.orders_count ?? 0}</span></td>
+          <td class="text-warning fw-600 small">${c.total_spent ? Number(c.total_spent).toLocaleString('fr-TN')+' TND' : '0 TND'}</td>
+          <td><span class="status-badge status-${c.is_active?'completed':'cancelled'}">${c.is_active?'Actif':'Inactif'}</span></td>
+          <td>
+            <div class="d-flex gap-1">
+              <button class="btn btn-outline-info btn-sm" onclick="ClientAdmin.view(${c.id})" title="Voir profil"><i class="bi bi-eye"></i></button>
+              <button class="btn btn-outline-${c.is_active?'danger':'success'} btn-sm" onclick="ClientAdmin.toggleStatus(${c.id},${!c.is_active})" title="${c.is_active?'Désactiver':'Activer'}">
+                <i class="bi bi-${c.is_active?'lock':'unlock'}"></i>
+              </button>
+            </div>
+          </td>
+        </tr>`).join('');
+      this.renderPagination(data);
+    } catch { body.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-danger">Erreur de chargement</td></tr>'; }
+  },
+  renderPagination(data) {
+    const el = document.getElementById('clientPagination');
+    if (!data.count || Math.ceil(data.count/20) <= 1) { el.innerHTML=''; return; }
+    const total = Math.ceil(data.count/20);
+    el.innerHTML = `<nav><ul class="pagination pagination-sm mb-0 justify-content-center">
+      <li class="page-item ${this.page===1?'disabled':''}"><a class="page-link cf-pagination" href="#" onclick="ClientAdmin.goPage(${this.page-1})">‹</a></li>
+      ${Array.from({length:Math.min(total,5)},(_,i)=>i+1).map(p=>`<li class="page-item ${p===this.page?'active':''}"><a class="page-link cf-pagination" href="#" onclick="ClientAdmin.goPage(${p})">${p}</a></li>`).join('')}
+      <li class="page-item ${this.page===total?'disabled':''}"><a class="page-link cf-pagination" href="#" onclick="ClientAdmin.goPage(${this.page+1})">›</a></li>
+    </ul></nav>`;
+  },
+  goPage(p) { this.page = p; this.load(); },
+  async view(id) {
+    new bootstrap.Modal(document.getElementById('clientDetailModal')).show();
+    const body = document.getElementById('clientDetailBody');
+    try {
+      const [user, orders, repairs] = await Promise.all([
+        API.get(`/accounts/users/${id}/`),
+        API.get('/orders/', { user: id, page_size: 5 }),
+        API.get('/repairs/', { client: id, page_size: 5 })
+      ]);
+      body.innerHTML = `
+        <div class="row g-4">
+          <div class="col-md-4">
+            <div class="text-center mb-3">
+              <div class="rounded-circle bg-warning d-inline-flex align-items-center justify-content-center mb-2" style="width:64px;height:64px;"><span class="fw-700 text-dark fs-4">${(user.full_name||'?')[0]}</span></div>
+              <h6 class="text-white fw-700 mb-0">${user.full_name||user.username}</h6>
+              <div class="text-muted small">${user.email}</div>
+            </div>
+            <div class="d-flex flex-column gap-2">
+              <div class="d-flex justify-content-between small"><span class="text-muted">Téléphone</span><span class="text-white">${user.phone||'-'}</span></div>
+              <div class="d-flex justify-content-between small"><span class="text-muted">Inscrit le</span><span class="text-white">${new Date(user.date_joined).toLocaleDateString('fr-TN')}</span></div>
+              <div class="d-flex justify-content-between small"><span class="text-muted">Adresse</span><span class="text-white">${user.address||'-'}</span></div>
+            </div>
+          </div>
+          <div class="col-md-8">
+            <h6 class="text-white fw-700 mb-2">Dernières commandes</h6>
+            <div class="table-responsive mb-3">
+              <table class="table cf-table table-sm">
+                <thead><tr><th>#</th><th>Date</th><th>Total</th><th>Statut</th></tr></thead>
+                <tbody>${(orders.results||[]).map(o=>`<tr><td class="small">${o.order_number}</td><td class="small">${new Date(o.created_at).toLocaleDateString('fr-TN')}</td><td class="small text-warning">${Number(o.total_price||0).toLocaleString('fr-TN')} TND</td><td><span class="status-badge status-active" style="font-size:0.65rem;">${o.status_display||o.status}</span></td></tr>`).join('')||'<tr><td colspan="4" class="text-muted text-center small">Aucune commande</td></tr>'}</tbody>
+              </table>
+            </div>
+            <h6 class="text-white fw-700 mb-2">Réparations récentes</h6>
+            <div class="table-responsive">
+              <table class="table cf-table table-sm">
+                <thead><tr><th>#</th><th>Véhicule</th><th>Date</th><th>Statut</th></tr></thead>
+                <tbody>${(repairs.results||[]).map(r=>`<tr><td class="small">#${r.id}</td><td class="small">${r.client_car_brand||''} ${r.client_car_model||''}</td><td class="small">${new Date(r.created_at).toLocaleDateString('fr-TN')}</td><td><span class="status-badge status-pending" style="font-size:0.65rem;">${r.status_display||r.status}</span></td></tr>`).join('')||'<tr><td colspan="4" class="text-muted text-center small">Aucune réparation</td></tr>'}</tbody>
+              </table>
+            </div>
+          </div>
+        </div>`;
+    } catch { body.innerHTML = '<div class="text-danger text-center py-3">Erreur de chargement.</div>'; }
+  },
+  async toggleStatus(id, activate) {
+    if (!confirm(`${activate?'Activer':'Désactiver'} ce client ?`)) return;
+    try { await API.patch(`/auth/users/${id}/`, { is_active: activate }); Toast.success('Mis à jour.'); this.load(); }
+    catch { Toast.error('Erreur lors de la mise à jour.'); }
+  },
+  export() { Toast.info('Export CSV en cours...'); }
+};
+</script>
+{% endblock %}

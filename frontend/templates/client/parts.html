@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Pièces de Rechange - Car Factory{% endblock %}
+{% block content %}
+<div style="background:linear-gradient(135deg,#0f172a,#1e3a5f);padding:3rem 0 2rem;">
+  <div class="container-xl">
+    <h1 class="text-white fw-800 mb-1"><i class="bi bi-gear-wide me-2 text-warning"></i>Pièces de Rechange</h1>
+    <p class="text-secondary mb-0">Pièces OEM et compatibles pour tous véhicules</p>
+  </div>
+</div>
+<div class="container-xl py-4">
+  <!-- Search by vehicle -->
+  <div class="cf-form-card mb-4" style="border:1px solid rgba(245,166,35,0.2);">
+    <h6 class="fw-700 mb-3"><i class="bi bi-car-front me-2 text-warning"></i>Recherche par véhicule</h6>
+    <div class="row g-2">
+      <div class="col-md-3"><select class="form-select cf-input" id="partsBrand"><option value="">Toutes marques</option></select></div>
+      <div class="col-md-3"><select class="form-select cf-input" id="partsModel"><option value="">Tous modèles</option></select></div>
+      <div class="col-md-3"><input type="text" class="form-control cf-input" id="partsSearch" placeholder="Nom, référence, OEM..."></div>
+      <div class="col-md-3"><button class="cf-btn-primary w-100" onclick="PartsStore.loadItems()"><i class="bi bi-search me-1"></i>Rechercher</button></div>
+    </div>
+  </div>
+  <div class="row g-4">
+    <div class="col-lg-3">
+      <div class="cf-filter-card">
+        <h6 class="fw-700 mb-3">Catégories</h6>
+        <div id="partsCatList" class="d-flex flex-column gap-1"></div>
+      </div>
+    </div>
+    <div class="col-lg-9">
+      <div class="row g-3" id="partsGrid">
+        <div class="col-12 text-center py-5"><div class="loading-spinner mx-auto" style="width:40px;height:40px;border-color:rgba(245,166,35,0.3);border-top-color:var(--cf-gold);"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+const PartsStore = {
+  filters: {},
+  async init() {
+    await Promise.all([this.loadBrands(), this.loadCategories()]);
+    this.loadItems();
+    let t;
+    document.getElementById('partsSearch').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { this.filters.search = e.target.value; this.loadItems(); }, 400); });
+    document.getElementById('partsBrand').addEventListener('change', async function() {
+      const mSel = document.getElementById('partsModel');
+      mSel.innerHTML = '<option value="">Tous modèles</option>';
+      PartsStore.filters.car_brand = this.value || undefined;
+      if (!this.value) { PartsStore.loadItems(); return; }
+      try {
+        const models = await API.get('/cars/models/', { brand: this.value });
+        (models.results||models).forEach(m => mSel.innerHTML += `<option value="${m.id}">${m.name}</option>`);
+      } catch {}
+      PartsStore.loadItems();
+    });
+    document.getElementById('partsModel').addEventListener('change', function() { PartsStore.filters.car_model = this.value||undefined; PartsStore.loadItems(); });
+  },
+  async loadBrands() {
+    try {
+      const data = await API.get('/cars/brands/');
+      const sel = document.getElementById('partsBrand');
+      (data.results||data).forEach(b => sel.innerHTML += `<option value="${b.id}">${b.name}</option>`);
+    } catch {}
+  },
+  async loadCategories() {
+    try {
+      const data = await API.get('/parts/categories/');
+      const el = document.getElementById('partsCatList');
+      const cats = data.results||data;
+      el.innerHTML = `<button class="btn btn-warning btn-sm text-start" onclick="PartsStore.filterCat('')">Toutes</button>` +
+        cats.map(c => `<button class="btn btn-outline-secondary btn-sm text-start" onclick="PartsStore.filterCat(${c.id})">${c.name}</button>`).join('');
+    } catch {}
+  },
+  filterCat(id) { this.filters.category = id||undefined; this.loadItems(); },
+  async loadItems() {
+    const el = document.getElementById('partsGrid');
+    el.style.opacity = '0.5';
+    try {
+      const data = await API.get('/parts/', this.filters);
+      el.style.opacity = '1';
+      if (!data.results?.length) { el.innerHTML = '<div class="col-12 text-center text-muted py-4">Aucune pièce trouvée.</div>'; return; }
+      el.innerHTML = data.results.map(p => `
+        <div class="col-md-6 col-xl-4">
+          <div class="car-card">
+            <div class="car-card-img" style="height:180px;">
+              <img src="${p.image || ''}" alt="${p.name}" style="width:100%;height:100%;object-fit:cover;${p.image?'':'display:none;'}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+              <div style="${p.image?'display:none;':'display:flex;'}position:absolute;inset:0;align-items:center;justify-content:center;">
+                <i class="bi bi-gear-wide text-warning" style="font-size:3rem;opacity:0.4;"></i>
+              </div>
+              ${p.stock === 0 ? '<div style="position:absolute;inset:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;"><span class="badge bg-danger fs-6">Épuisé</span></div>' : ''}
+              ${p.is_low_stock && p.stock > 0 ? '<span style="position:absolute;top:10px;right:10px;" class="badge bg-warning">Stock limité</span>' : ''}
+            </div>
+            <div class="car-card-body">
+              <div class="car-brand">${p.category_name}</div>
+              <h3 class="car-name" style="font-size:0.95rem;">${p.name}</h3>
+              <div class="text-muted small mb-3">${p.brand ? 'Marque: '+p.brand : ''} ${p.reference ? '· Réf: '+p.reference : ''}</div>
+              <div class="d-flex justify-content-between align-items-center">
+                <div class="car-price" style="font-size:1.2rem;">${Number(p.price).toLocaleString('fr-TN')} TND</div>
+                <button class="btn btn-warning btn-sm cf-client-only" ${p.stock===0?'disabled':''} onclick="Cart.addItem('part',${p.id})">
+                  <i class="bi bi-cart-plus"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>`).join('');
+    } catch { el.style.opacity='1'; Toast.error('Erreur.'); }
+  }
+};
+document.addEventListener('DOMContentLoaded', () => PartsStore.init());
+</script>
+{% endblock %}

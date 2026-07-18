@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Inscription - Car Factory{% endblock %}
+{% block content %}
+<div class="auth-page">
+  <div class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-lg-6 col-md-8">
+        <div class="text-center mb-4">
+          <a href="/" class="d-inline-flex align-items-center gap-2 text-decoration-none mb-3">
+            <div class="brand-icon"><i class="bi bi-car-front-fill"></i></div>
+            <span style="font-size:1.4rem;font-weight:800;color:#fff;">Car<span class="text-warning">Factory</span></span>
+          </a>
+        </div>
+        <div class="auth-card">
+          <h2 class="fw-800 text-center mb-1">Créer un compte</h2>
+          <p class="text-muted text-center mb-4 small">Rejoignez Car Factory et accédez à tous nos services</p>
+
+          <div id="registerError" class="alert alert-danger d-none small py-2"></div>
+
+          <form id="registerForm" novalidate>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="cf-label">Prénom</label>
+                <input type="text" class="form-control cf-input" id="regFirstName" placeholder="Jean" required>
+              </div>
+              <div class="col-md-6">
+                <label class="cf-label">Nom</label>
+                <input type="text" class="form-control cf-input" id="regLastName" placeholder="Dupont" required>
+              </div>
+              <div class="col-12">
+                <label class="cf-label">Nom d'utilisateur</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-white"><i class="bi bi-at text-muted"></i></span>
+                  <input type="text" class="form-control cf-input border-start-0" id="regUsername" placeholder="jean.dupont" required autocomplete="username">
+                </div>
+              </div>
+              <div class="col-12">
+                <label class="cf-label">Adresse email</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-white"><i class="bi bi-envelope text-muted"></i></span>
+                  <input type="email" class="form-control cf-input border-start-0" id="regEmail" placeholder="jean@exemple.com" required autocomplete="email">
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="cf-label">Téléphone</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-white"><i class="bi bi-telephone text-muted"></i></span>
+                  <input type="tel" class="form-control cf-input border-start-0" id="regPhone" placeholder="+33 6 12 34 56 78">
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="cf-label">&nbsp;</label>
+                <div class="form-check mt-2">
+                  <input class="form-check-input" type="checkbox" id="regNewsletter">
+                  <label class="form-check-label small" for="regNewsletter">Recevoir les offres</label>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="cf-label">Mot de passe</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-white"><i class="bi bi-lock text-muted"></i></span>
+                  <input type="password" class="form-control cf-input border-start-0" id="regPassword" placeholder="8 caractères min." required autocomplete="new-password">
+                </div>
+                <div id="pwStrength" class="mt-1"></div>
+              </div>
+              <div class="col-md-6">
+                <label class="cf-label">Confirmer le mot de passe</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-white"><i class="bi bi-lock-fill text-muted"></i></span>
+                  <input type="password" class="form-control cf-input border-start-0" id="regPassword2" placeholder="Répéter" required autocomplete="new-password">
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="regTerms" required>
+                  <label class="form-check-label small" for="regTerms">
+                    J'accepte les <a href="/cgv/" class="text-warning">conditions d'utilisation</a> et la <a href="/confidentialite/" class="text-warning">politique de confidentialité</a>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="cf-btn-primary w-100 py-2 mt-4 d-flex align-items-center justify-content-center gap-2" id="registerBtn">
+              <i class="bi bi-person-plus"></i> Créer mon compte
+            </button>
+          </form>
+
+          <div class="cf-divider"></div>
+          <p class="text-center text-muted small mb-0">
+            Déjà un compte ?
+            <a href="/connexion/" class="text-warning fw-600 text-decoration-none">Se connecter</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Password strength indicator
+document.getElementById('regPassword').addEventListener('input', function() {
+  const v = this.value;
+  const el = document.getElementById('pwStrength');
+  let strength = 0, label = '', cls = '';
+  if (v.length >= 8) strength++;
+  if (/[A-Z]/.test(v)) strength++;
+  if (/[0-9]/.test(v)) strength++;
+  if (/[^A-Za-z0-9]/.test(v)) strength++;
+  const map = [[1,'Très faible','danger'],[2,'Faible','warning'],[3,'Moyen','info'],[4,'Fort','success']];
+  const m = map[strength - 1] || map[0];
+  el.innerHTML = strength ? `<div class="d-flex align-items-center gap-2 mt-1">
+    <div class="progress flex-fill" style="height:4px;">
+      <div class="progress-bar bg-${m[2]}" style="width:${strength*25}%"></div>
+    </div>
+    <span class="small text-${m[2]}">${m[1]}</span>
+  </div>` : '';
+});
+
+document.getElementById('registerForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('registerBtn');
+  const errEl = document.getElementById('registerError');
+  errEl.classList.add('d-none');
+
+  const pwd = document.getElementById('regPassword').value;
+  const pwd2 = document.getElementById('regPassword2').value;
+  if (pwd !== pwd2) { errEl.textContent = 'Les mots de passe ne correspondent pas.'; errEl.classList.remove('d-none'); return; }
+  if (!document.getElementById('regTerms').checked) { errEl.textContent = 'Veuillez accepter les conditions.'; errEl.classList.remove('d-none'); return; }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loading-spinner me-2"></span>Création en cours...';
+
+  try {
+    const data = await API.post('/auth/register/', {
+      username: document.getElementById('regUsername').value.trim(),
+      email: document.getElementById('regEmail').value.trim(),
+      first_name: document.getElementById('regFirstName').value.trim(),
+      last_name: document.getElementById('regLastName').value.trim(),
+      phone: document.getElementById('regPhone').value.trim(),
+      password: pwd,
+      password2: pwd2,
+      newsletter: document.getElementById('regNewsletter').checked,
+    });
+    Auth.save(data.tokens, data.user);
+    Toast.success(`Bienvenue ${data.user.first_name} ! Votre compte a été créé.`);
+    setTimeout(() => window.location.href = '/', 1200);
+  } catch (err) {
+    const errors = err.data;
+    const msgs = Object.values(errors).flat().join(' ');
+    errEl.textContent = msgs || 'Erreur lors de la création du compte.';
+    errEl.classList.remove('d-none');
+    btn.disabled = false;
+    btn.innerHTML = '<i class="bi bi-person-plus"></i> Créer mon compte';
+  }
+});
+</script>
+{% endblock %}

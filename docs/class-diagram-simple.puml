@@ -1,0 +1,166 @@
+@startuml CarFactory_Simple
+
+' ============================================================
+'  Car Factory - Diagramme de classes (style epure)
+'  Inspire du modele fourni : attributs uniquement,
+'  relations nommees, multiplicites, francais.
+' ============================================================
+
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classBackgroundColor #FFFFFF
+skinparam classBorderColor #000000
+skinparam ArrowColor #000000
+skinparam ArrowFontColor #000000
+skinparam linetype ortho
+skinparam roundcorner 4
+hide circle
+hide methods
+
+' ============================================================
+'  HIERARCHIE UTILISATEUR
+' ============================================================
+class Utilisateur {
+    id : int
+    nom : string
+    email : string
+    mot de passe : string
+}
+
+class Client {
+    adresse : string
+    telephone : string
+}
+
+class Admin {
+    niveau acces : int
+}
+
+class Employe {
+    poste : string
+    specialite : string
+    experience : int
+}
+
+Utilisateur <|-- Client
+Utilisateur <|-- Admin
+Utilisateur <|-- Employe
+
+' ============================================================
+'  VOITURES
+' ============================================================
+class Voiture {
+    id : int
+    marque : string
+    modele : string
+    annee : int
+    prix : float
+    statut : string
+}
+
+' ============================================================
+'  VENTE / LOCATION
+' ============================================================
+class Vente {
+    id : int
+    date vente : date
+    montant : float
+}
+
+class Location {
+    id : int
+    date debut : datetime
+    date fin : datetime
+    prix total : float
+    statut : string
+}
+
+Client "1" -- "*" Vente : Achete
+Client "1" -- "*" Location : Effectue
+Vente "*" -- "1" Voiture : Concerne
+Location "*" -- "1" Voiture : Concerne
+
+' ============================================================
+'  REPARATIONS
+' ============================================================
+class DemandeReparation {
+    id : int
+    description : string
+    date demande : datetime
+    statut : string
+}
+
+class RendezVous {
+    id : int
+    date prevue : datetime
+    duree : int
+    cout final : float
+}
+
+Client "1" -- "*" DemandeReparation : Demande
+DemandeReparation "1" -- "0..1" RendezVous : Genere
+Employe "1" -- "*" RendezVous : "Assigne a"
+
+' ============================================================
+'  BOUTIQUE - PRODUITS
+' ============================================================
+class Produit {
+    id : int
+    nom : string
+    prix : float
+    stock : int
+}
+
+class Accessoire {
+    categorie : string
+}
+
+class PieceRechange {
+    reference : string
+}
+
+Produit <|-- Accessoire
+Produit <|-- PieceRechange
+
+' ============================================================
+'  PANIER / COMMANDE / FACTURE / PAIEMENT
+' ============================================================
+class Panier {
+    id : int
+    date creation : date
+}
+
+class Commande {
+    id : int
+    date commande : date
+    montant total : float
+    statut : string
+}
+
+class Facture {
+    id : int
+    montant : float
+    date emission : date
+}
+
+class Paiement {
+    id : int
+    montant : float
+    date : date
+    mode : string
+}
+
+Client "1" -- "0..1" Panier : Possede
+Client "1" -- "*" Commande : Passe
+Panier "1" *-- "*" Produit : Contient
+Commande "1" o-- "1" Panier : "Issue de"
+Commande "1" -- "1" Facture : Produit
+Facture ..> Paiement : "Reglee par"
+
+' ============================================================
+'  ADMINISTRATION
+' ============================================================
+Admin "1" ..> "*" Voiture : Gere
+Admin "1" ..> "*" Produit : Gere
+
+@enduml

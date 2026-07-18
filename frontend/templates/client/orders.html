@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Mes Commandes - Car Factory{% endblock %}
+{% block content %}
+<div style="background:linear-gradient(135deg,#0f172a,#1e3a5f);padding:3rem 0 2rem;">
+  <div class="container-xl">
+    <h1 class="text-white fw-800 mb-0"><i class="bi bi-bag me-2 text-warning"></i>Mes Commandes</h1>
+  </div>
+</div>
+<div class="container-xl py-4">
+  <div id="ordersList" class="row g-3">
+    <div class="col-12 text-center py-5"><div class="loading-spinner mx-auto" style="width:40px;height:40px;border-color:rgba(245,166,35,0.3);border-top-color:var(--cf-gold);"></div></div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  if (!Auth.isAuthenticated()) { window.location.href = '/connexion/'; return; }
+  try {
+    const data = await API.get('/orders/', { ordering: '-created_at' });
+    const el = document.getElementById('ordersList');
+    if (!data.results?.length) {
+      el.innerHTML = `<div class="col-12 text-center py-5"><i class="bi bi-bag-x display-1 text-muted"></i><h5 class="mt-3 text-muted">Aucune commande</h5><a href="/voitures/" class="btn btn-warning mt-2">Explorer le catalogue</a></div>`;
+      return;
+    }
+    const stCls = { pending:'pending', confirmed:'confirmed', processing:'active', shipped:'active', delivered:'completed', cancelled:'cancelled', refunded:'cancelled' };
+    el.innerHTML = data.results.map(o => `
+      <div class="col-12">
+        <div class="cf-form-card">
+          <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+            <div>
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="fw-700">${o.order_number}</span>
+                <span class="status-badge status-${stCls[o.status]||'pending'}">${o.status_display}</span>
+              </div>
+              <div class="text-muted small">${new Date(o.created_at).toLocaleDateString('fr-TN',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}</div>
+              <div class="mt-2">${o.items?.map(i=>`<span class="badge bg-light text-dark border me-1">${i.name}</span>`).join('')||''}</div>
+            </div>
+            <div class="text-end">
+              <div class="fw-800 text-warning fs-5">${Number(o.total).toLocaleString('fr-TN')} TND</div>
+              <a href="/mes-commandes/${o.id}/" class="btn btn-outline-warning btn-sm mt-2">Voir le détail</a>
+            </div>
+          </div>
+        </div>
+      </div>`).join('');
+  } catch { Toast.error('Erreur lors du chargement.'); }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,586 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Gestion Voitures - Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex" style="min-height:100vh;">
+  <nav class="d-none d-lg-flex flex-column" style="width:260px;min-height:100vh;background:linear-gradient(180deg,#0f172a,#1e3a5f);position:fixed;top:0;left:0;z-index:100;padding-top:4rem;">
+    <div class="px-3 py-3 border-bottom border-white border-opacity-10">
+      <div class="d-flex align-items-center gap-2">
+        <div class="rounded-circle bg-warning d-flex align-items-center justify-content-center" style="width:36px;height:36px;"><i class="bi bi-shield-check text-dark fw-bold"></i></div>
+        <div><div class="text-white fw-700 small">Administration</div><div class="text-warning" style="font-size:0.7rem;">Car Factory</div></div>
+      </div>
+    </div>
+    <div class="flex-grow-1 py-2">
+      <a href="/dashboard/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-grid"></i><span class="small">Tableau de bord</span></a>
+      <a href="/dashboard/voitures/" class="d-flex align-items-center gap-2 px-3 py-2 text-white text-decoration-none" style="background:rgba(245,166,35,0.15);border-left:3px solid var(--cf-gold);"><i class="bi bi-car-front text-warning"></i><span class="small fw-600">Voitures</span></a>
+      <a href="/dashboard/commandes/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-bag-check"></i><span class="small">Commandes</span></a>
+      <a href="/dashboard/locations/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-calendar-check"></i><span class="small">Locations</span></a>
+      <a href="/dashboard/reparations/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-tools"></i><span class="small">Réparations</span></a>
+      <a href="/dashboard/rendez-vous/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-calendar3"></i><span class="small">Rendez-vous</span></a>
+      <a href="/dashboard/accessoires/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-bag"></i><span class="small">Accessoires</span></a>
+      <a href="/dashboard/pieces/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-gear-wide"></i><span class="small">Pièces</span></a>
+      <a href="/dashboard/employes/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-person-badge"></i><span class="small">Employés</span></a>
+      <a href="/dashboard/clients/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-people"></i><span class="small">Clients</span></a>
+      <a href="/dashboard/paiements/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-credit-card"></i><span class="small">Paiements</span></a>
+      <a href="/dashboard/avis/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-star"></i><span class="small">Avis</span></a>
+    </div>
+    <div class="px-3 py-3 border-top border-white border-opacity-10">
+      <a href="/dashboard/ajouter/" class="btn btn-warning w-100 fw-700 py-2" style="border-radius:12px;">
+        <i class="bi bi-plus-circle-fill me-2"></i>Ajouter un produit
+      </a>
+    </div>
+  </nav>
+
+  <div class="flex-grow-1" style="margin-left:260px;">
+    <div style="background:linear-gradient(135deg,#0f172a,#1e3a5f);padding:2rem 2rem 1.5rem;">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h1 class="text-white fw-800 mb-0 h4"><i class="bi bi-car-front me-2 text-warning"></i>Gestion des Voitures</h1>
+          <p class="text-secondary mb-0 small">Catalogue complet du parc automobile</p>
+        </div>
+        <button class="btn btn-warning btn-sm" data-bs-toggle="modal" data-bs-target="#addCarModal">
+          <i class="bi bi-plus-lg me-1"></i>Ajouter une voiture
+        </button>
+      </div>
+    </div>
+
+    <div class="p-4">
+      <div class="row g-3 mb-4" id="carQuickStats"></div>
+
+      <div class="cf-form-card mb-3">
+        <div class="row g-2 align-items-center">
+        <div class="col-md-3">
+          <input type="text" class="form-control cf-input" id="carsAdminSearch" placeholder="Recherche marque, modèle, VIN...">
+        </div>
+        <div class="col-md-2">
+          <select class="form-select cf-input" id="filterType">
+            <option value="">Vente &amp; Location</option>
+            <option value="sale">En vente</option>
+            <option value="rent">En location</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <select class="form-select cf-input" id="filterStatus">
+            <option value="">Tous statuts</option>
+            <option value="available">Disponible</option>
+            <option value="sold">Vendu</option>
+            <option value="rental">En location</option>
+            <option value="reserved">Réservé</option>
+            <option value="maintenance">Maintenance</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <select class="form-select cf-input" id="filterFuel">
+            <option value="">Carburant</option>
+            <option value="gasoline">Essence</option>
+            <option value="diesel">Diesel</option>
+            <option value="electric">Électrique</option>
+            <option value="hybrid">Hybride</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <select class="form-select cf-input" id="filterBrand">
+            <option value="">Toutes marques</option>
+          </select>
+        </div>
+        <div class="col-md-1 text-end">
+          <button class="btn btn-outline-secondary btn-sm w-100" onclick="CarsAdmin.exportCSV()" title="Export CSV">
+            <i class="bi bi-download"></i>
+          </button>
+        </div>
+      </div>
+      </div>
+
+      <div class="cf-form-card p-0 overflow-hidden">
+        <table class="table cf-table mb-0">
+          <thead>
+            <tr>
+              <th style="width:60px;"></th>
+              <th>Véhicule</th>
+              <th>Type</th>
+              <th>Année</th>
+              <th>Carburant</th>
+              <th>Kilométrage</th>
+              <th>Prix vente</th>
+              <th>Prix/jour</th>
+              <th>Statut</th>
+              <th>Vedette</th>
+              <th style="width:120px;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="carsAdminTable">
+            <tr><td colspan="11" class="text-center py-4 text-muted">Chargement...</td></tr>
+          </tbody>
+        </table>
+        <div class="p-3 border-top d-flex justify-content-between align-items-center">
+          <small class="text-muted"><span id="carsAdminTotal">–</span> véhicules</small>
+          <div id="carsAdminPagination"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Car Modal -->
+<div class="modal fade" id="addCarModal" tabindex="-1">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content" style="border-radius:20px;border:none;">
+      <div class="modal-header" style="background:linear-gradient(135deg,#0f172a,#1e3a5f);border-radius:20px 20px 0 0;">
+        <h5 class="modal-title text-white fw-700"><i class="bi bi-car-front me-2 text-warning"></i><span id="carModalTitle">Ajouter une voiture</span></h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4">
+        <form id="carForm">
+          <input type="hidden" id="carId">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="cf-label">Marque *</label>
+              <select class="form-select cf-input" id="carBrand" required>
+                <option value="">Sélectionner</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="cf-label">Modèle *</label>
+              <select class="form-select cf-input" id="carModelSel" required>
+                <option value="">Sélectionner une marque d'abord</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="cf-label">Année *</label>
+              <input type="number" class="form-control cf-input" id="carYear" min="1990" max="2030" required>
+            </div>
+            <div class="col-md-3">
+              <label class="cf-label">Couleur *</label>
+              <input type="text" class="form-control cf-input" id="carColor" placeholder="Ex: Noir" required>
+            </div>
+            <div class="col-md-3">
+              <label class="cf-label">Carburant *</label>
+              <select class="form-select cf-input" id="carFuel" required>
+                <option value="gasoline">Essence</option>
+                <option value="diesel">Diesel</option>
+                <option value="electric">Électrique</option>
+                <option value="hybrid">Hybride</option>
+                <option value="lpg">GPL</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="cf-label">Transmission *</label>
+              <select class="form-select cf-input" id="carTransmission" required>
+                <option value="manual">Manuelle</option>
+                <option value="automatic">Automatique</option>
+                <option value="semi_auto">Semi-auto</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="cf-label">Carrosserie *</label>
+              <select class="form-select cf-input" id="carBody" required>
+                <option value="sedan">Berline</option>
+                <option value="suv">SUV</option>
+                <option value="coupe">Coupé</option>
+                <option value="hatchback">Compacte</option>
+                <option value="convertible">Cabriolet</option>
+                <option value="wagon">Break</option>
+                <option value="van">Fourgonnette</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="cf-label">Kilométrage</label>
+              <input type="number" class="form-control cf-input" id="carMileage" placeholder="km" min="0">
+            </div>
+            <div class="col-md-3">
+              <label class="cf-label">Puissance (CV)</label>
+              <input type="number" class="form-control cf-input" id="carPower" placeholder="ex: 150">
+            </div>
+            <div class="col-md-3">
+              <label class="cf-label">Portes</label>
+              <input type="number" class="form-control cf-input" id="carDoors" value="4" min="2" max="6">
+            </div>
+            <div class="col-md-3">
+              <label class="cf-label">Places</label>
+              <input type="number" class="form-control cf-input" id="carSeats" value="5" min="1" max="9">
+            </div>
+            <div class="col-md-4">
+              <label class="cf-label">Prix de vente (TND) *</label>
+              <input type="number" class="form-control cf-input" id="carPrice" step="100" min="0" required>
+            </div>
+            <div class="col-md-4">
+              <label class="cf-label">Prix location/jour (TND)</label>
+              <input type="number" class="form-control cf-input" id="carRentalPrice" step="10" min="0">
+            </div>
+            <div class="col-md-4">
+              <label class="cf-label">Statut</label>
+              <select class="form-select cf-input" id="carStatus">
+                <option value="available">Disponible</option>
+                <option value="sold">Vendu</option>
+                <option value="reserved">Réservé</option>
+                <option value="maintenance">Maintenance</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="cf-label">VIN</label>
+              <input type="text" class="form-control cf-input" id="carVin" placeholder="Numéro de châssis" maxlength="17">
+            </div>
+            <div class="col-md-6">
+              <label class="cf-label">Immatriculation</label>
+              <input type="text" class="form-control cf-input" id="carReg" placeholder="AA-123-AA">
+            </div>
+            <div class="col-12">
+              <label class="cf-label">Description</label>
+              <textarea class="form-control cf-input" id="carDescription" rows="3" placeholder="Description du véhicule..."></textarea>
+            </div>
+            <!-- Photos du véhicule -->
+            <div class="col-12">
+              <label class="cf-label">Photos du véhicule</label>
+              <!-- Le <label for="carImages"> ouvre nativement l'explorateur de
+                   fichiers Windows au clic, sans dépendre de JavaScript. -->
+              <label for="carImages" id="carImageZone"
+                     class="border rounded-3 p-3 text-center d-block mb-0"
+                     style="border-style:dashed!important;cursor:pointer;">
+                <i class="bi bi-cloud-upload text-muted d-block" style="font-size:1.8rem;"></i>
+                <p class="text-muted small mb-2 mt-1">
+                  Cliquez pour ouvrir l'explorateur de fichiers et sélectionner une ou plusieurs photos<br>
+                  <span class="text-muted" style="font-size:0.75rem;">JPG, PNG — la 1ʳᵉ photo sera l'image principale</span>
+                </p>
+                <span class="btn btn-sm btn-warning fw-600">
+                  <i class="bi bi-folder2-open me-1"></i>Parcourir les fichiers…
+                </span>
+              </label>
+              <input type="file" id="carImages" accept="image/*" multiple class="d-none">
+              <div id="carPreviewZone" class="d-flex flex-wrap gap-2 mt-2"></div>
+              <div id="carExistingImages" class="d-flex flex-wrap gap-2 mt-2"></div>
+            </div>
+            <div class="col-md-4">
+              <div class="form-check form-switch mt-2">
+                <input class="form-check-input" type="checkbox" id="carFeatured">
+                <label class="form-check-label cf-label" for="carFeatured">Voiture vedette</label>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="form-check form-switch mt-2">
+                <input class="form-check-input" type="checkbox" id="carForSale" checked>
+                <label class="form-check-label cf-label" for="carForSale">En vente</label>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="form-check form-switch mt-2">
+                <input class="form-check-input" type="checkbox" id="carForRent">
+                <label class="form-check-label cf-label" for="carForRent">En location</label>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer border-0 px-4 pb-4">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+        <button class="btn btn-warning fw-700 px-4" onclick="CarsAdmin.save()">
+          <i class="bi bi-check-lg me-1"></i>Enregistrer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const CarsAdmin = {
+  page: 1, filters: {}, modal: null,
+
+  async init() {
+    if (!Auth.isAdmin()) { window.location.href = '/connexion/'; return; }
+    this.modal = new bootstrap.Modal(document.getElementById('addCarModal'));
+    await this.loadBrands();
+    this.bindFilters();
+    this.bindImagePreview();
+    this.bindSaleRentExclusive();
+    this.loadCars();
+    this.loadQuickStats();
+  },
+
+  /** "En vente" et "En location" sont mutuellement exclusifs */
+  bindSaleRentExclusive() {
+    const sale = document.getElementById('carForSale');
+    const rent = document.getElementById('carForRent');
+    sale?.addEventListener('change', function() { if (this.checked) rent.checked = false; });
+    rent?.addEventListener('change', function() { if (this.checked) sale.checked = false; });
+  },
+
+  /** Prévisualisation des photos sélectionnées avant envoi */
+  bindImagePreview() {
+    document.getElementById('carImages')?.addEventListener('change', (e) => {
+      const zone = document.getElementById('carPreviewZone');
+      zone.innerHTML = '';
+      Array.from(e.target.files).forEach(file => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const div = document.createElement('div');
+          div.style.cssText = 'width:80px;height:60px;border-radius:8px;overflow:hidden;border:1px solid #e2e8f0;';
+          div.innerHTML = `<img src="${ev.target.result}" style="width:100%;height:100%;object-fit:cover;">`;
+          zone.appendChild(div);
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+  },
+
+  async loadBrands() {
+    try {
+      const data = await API.get('/cars/brands/');
+      const brands = data.results || data;
+      ['filterBrand','carBrand'].forEach(id => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        brands.forEach(b => sel.innerHTML += `<option value="${b.id}">${b.name}</option>`);
+      });
+      document.getElementById('carBrand')?.addEventListener('change', async function() {
+        const mSel = document.getElementById('carModelSel');
+        mSel.innerHTML = '<option value="">Choisir un modèle</option>';
+        if (!this.value) return;
+        const models = await API.get('/cars/models/', { brand: this.value });
+        (models.results || models).forEach(m => mSel.innerHTML += `<option value="${m.id}">${m.name}</option>`);
+      });
+    } catch {}
+  },
+
+  bindFilters() {
+    let timer;
+    document.getElementById('carsAdminSearch')?.addEventListener('input', (e) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => { this.filters.search = e.target.value; this.page = 1; this.loadCars(); }, 400);
+    });
+    ['filterStatus','filterFuel','filterBrand'].forEach(id => {
+      document.getElementById(id)?.addEventListener('change', (e) => {
+        const keyMap = { filterStatus:'status', filterFuel:'fuel_type', filterBrand:'brand' };
+        this.filters[keyMap[id]] = e.target.value || undefined;
+        this.page = 1; this.loadCars();
+      });
+    });
+    // Filtre Type : sépare voitures en vente / en location
+    document.getElementById('filterType')?.addEventListener('change', (e) => {
+      delete this.filters.is_for_sale;
+      delete this.filters.is_for_rent;
+      if (e.target.value === 'sale') this.filters.is_for_sale = 'true';
+      else if (e.target.value === 'rent') this.filters.is_for_rent = 'true';
+      this.page = 1; this.loadCars();
+    });
+  },
+
+  async loadCars() {
+    try {
+      const data = await API.get('/cars/', { ...this.filters, page: this.page, page_size: 15 });
+      const tbody = document.getElementById('carsAdminTable');
+      document.getElementById('carsAdminTotal').textContent = data.count;
+      if (!data.results?.length) {
+        tbody.innerHTML = '<tr><td colspan="11" class="text-center py-4 text-muted">Aucun véhicule trouvé.</td></tr>';
+        return;
+      }
+      const stCls = { available:'confirmed', sold:'cancelled', rental:'active', reserved:'pending', maintenance:'in_progress' };
+      const stLbl = { available:'Disponible', sold:'Vendu', rental:'En location', reserved:'Réservé', maintenance:'Maintenance' };
+      tbody.innerHTML = data.results.map(c => `
+        <tr>
+          <td>
+            <div style="width:50px;height:40px;border-radius:8px;overflow:hidden;">
+              <img src="${c.main_image?.image || '/static/images/car-placeholder.jpg'}" style="width:100%;height:100%;object-fit:cover;" onerror="this.src='/static/images/car-placeholder.jpg'">
+            </div>
+          </td>
+          <td><div class="fw-600">${c.brand_name} ${c.model_name}</div><div class="text-muted small">${c.color}</div></td>
+          <td>${this.typeBadges(c)}</td>
+          <td>${c.year}</td>
+          <td><span class="badge bg-light text-dark border">${this.fuelLabel(c.fuel_type)}</span></td>
+          <td>${(c.mileage||0).toLocaleString()} km</td>
+          <td class="fw-600">${Number(c.price).toLocaleString('fr-TN')} TND</td>
+          <td class="text-muted">${c.rental_price_per_day ? Number(c.rental_price_per_day).toLocaleString()+'TND' : '–'}</td>
+          <td><span class="status-badge status-${stCls[c.status]||'pending'}">${stLbl[c.status]||c.status}</span></td>
+          <td>${c.is_featured ? '<i class="bi bi-star-fill text-warning"></i>' : '<i class="bi bi-star text-muted"></i>'}</td>
+          <td>
+            <div class="d-flex gap-1">
+              <a href="/voitures/${c.slug}/" class="btn btn-sm btn-outline-secondary" target="_blank" title="Voir"><i class="bi bi-eye"></i></a>
+              <button class="btn btn-sm btn-outline-warning" onclick="CarsAdmin.edit(${c.id})" title="Modifier"><i class="bi bi-pencil"></i></button>
+              <button class="btn btn-sm btn-outline-danger" onclick="CarsAdmin.delete(${c.id})" title="Supprimer"><i class="bi bi-trash"></i></button>
+            </div>
+          </td>
+        </tr>`).join('');
+      this.renderPagination(data.count);
+    } catch (e) { console.error(e); }
+  },
+
+  fuelLabel(t) {
+    return { gasoline:'Essence', diesel:'Diesel', electric:'Électrique', hybrid:'Hybride', lpg:'GPL', hydrogen:'Hydrogène' }[t] || t;
+  },
+
+  /** Badges Vente / Location selon les indicateurs is_for_sale / is_for_rent */
+  typeBadges(c) {
+    const b = [];
+    if (c.is_for_sale) b.push('<span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25">Vente</span>');
+    if (c.is_for_rent) b.push('<span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">Location</span>');
+    return b.length ? b.join(' ') : '<span class="text-muted small">–</span>';
+  },
+
+  /** Clic sur une carte KPI : filtre la liste par statut (reclic = tout afficher) */
+  filterByStatus(status) {
+    const newVal = (this.filters.status === status) ? '' : status;
+    const sel = document.getElementById('filterStatus');
+    if (sel) sel.value = newVal;
+    this.filters.status = newVal || undefined;
+    this.page = 1;
+    this.loadCars();
+    this.loadQuickStats();
+  },
+
+  async loadQuickStats() {
+    try {
+      const s = await API.get('/cars/stats/');
+      const el = document.getElementById('carQuickStats');
+      const active = this.filters.status;
+      el.innerHTML = [
+        ['Disponibles', s.available, 'car-front', 'success', 'available'],
+        ['Vendues', s.sold, 'bag-check', 'danger', 'sold'],
+        ['En location', s.rented, 'calendar-check', 'primary', 'rental'],
+        ['Maintenance', s.maintenance, 'tools', 'warning', 'maintenance'],
+      ].map(([lbl,val,icon,cls,st]) => `
+        <div class="col-md-3 col-6">
+          <div class="stat-card py-3" onclick="CarsAdmin.filterByStatus('${st}')" title="Filtrer : ${lbl}"
+               style="cursor:pointer;${active===st?'outline:2px solid var(--bs-'+cls+');outline-offset:-2px;':''}">
+            <div class="stat-value text-${cls}" style="font-size:1.5rem;">${val||0}</div>
+            <div class="stat-label">${lbl}</div>
+          </div>
+        </div>`).join('');
+    } catch {}
+  },
+
+  renderPagination(total) {
+    const totalPages = Math.ceil(total / 15);
+    const el = document.getElementById('carsAdminPagination');
+    if (totalPages <= 1) { el.innerHTML = ''; return; }
+    let html = '<nav><ul class="pagination pagination-sm mb-0">';
+    for (let p = Math.max(1, this.page-2); p <= Math.min(totalPages, this.page+2); p++) {
+      html += `<li class="page-item ${p===this.page?'active':''}"><a class="page-link cf-pagination" href="#" onclick="CarsAdmin.goPage(${p});return false;">${p}</a></li>`;
+    }
+    html += '</ul></nav>';
+    el.innerHTML = html;
+  },
+
+  goPage(p) { this.page = p; this.loadCars(); },
+
+  openAdd() {
+    document.getElementById('carModalTitle').textContent = 'Ajouter une voiture';
+    document.getElementById('carForm').reset();
+    document.getElementById('carId').value = '';
+    // Réinitialise les zones de photos
+    document.getElementById('carImages').value = '';
+    document.getElementById('carPreviewZone').innerHTML = '';
+    document.getElementById('carExistingImages').innerHTML = '';
+    this.modal.show();
+  },
+
+  async edit(id) {
+    try {
+      const car = await API.get(`/cars/${id}/edit/`);
+      document.getElementById('carModalTitle').textContent = 'Modifier la voiture';
+      document.getElementById('carId').value = car.id;
+      document.getElementById('carYear').value = car.year;
+      document.getElementById('carColor').value = car.color;
+      document.getElementById('carFuel').value = car.fuel_type;
+      document.getElementById('carTransmission').value = car.transmission;
+      document.getElementById('carBody').value = car.body_type;
+      document.getElementById('carMileage').value = car.mileage;
+      document.getElementById('carPower').value = car.power_hp || '';
+      document.getElementById('carDoors').value = car.doors;
+      document.getElementById('carSeats').value = car.seats;
+      document.getElementById('carPrice').value = car.price;
+      document.getElementById('carRentalPrice').value = car.rental_price_per_day || '';
+      document.getElementById('carStatus').value = car.status;
+      document.getElementById('carVin').value = car.vin || '';
+      document.getElementById('carReg').value = car.registration || '';
+      document.getElementById('carDescription').value = car.description || '';
+      document.getElementById('carFeatured').checked = car.is_featured;
+      document.getElementById('carForSale').checked = car.is_for_sale;
+      document.getElementById('carForRent').checked = car.is_for_rent;
+      // Réinitialise la sélection de nouvelles photos + affiche les photos existantes
+      document.getElementById('carImages').value = '';
+      document.getElementById('carPreviewZone').innerHTML = '';
+      const existing = document.getElementById('carExistingImages');
+      existing.innerHTML = (car.images || []).map(img => `
+        <div style="width:80px;height:60px;border-radius:8px;overflow:hidden;border:1px solid #e2e8f0;">
+          <img src="${img.image}" style="width:100%;height:100%;object-fit:cover;">
+        </div>`).join('');
+      this.modal.show();
+    } catch { Toast.error('Erreur lors du chargement.'); }
+  },
+
+  async save() {
+    const id = document.getElementById('carId').value;
+    const payload = {
+      brand_id: document.getElementById('carBrand').value,
+      model_id: document.getElementById('carModelSel').value,
+      year: parseInt(document.getElementById('carYear').value),
+      color: document.getElementById('carColor').value,
+      fuel_type: document.getElementById('carFuel').value,
+      transmission: document.getElementById('carTransmission').value,
+      body_type: document.getElementById('carBody').value,
+      mileage: parseInt(document.getElementById('carMileage').value||0),
+      power_hp: parseInt(document.getElementById('carPower').value||0)||null,
+      doors: parseInt(document.getElementById('carDoors').value),
+      seats: parseInt(document.getElementById('carSeats').value),
+      price: parseFloat(document.getElementById('carPrice').value),
+      rental_price_per_day: parseFloat(document.getElementById('carRentalPrice').value)||null,
+      status: document.getElementById('carStatus').value,
+      vin: document.getElementById('carVin').value||null,
+      registration: document.getElementById('carReg').value,
+      description: document.getElementById('carDescription').value,
+      is_featured: document.getElementById('carFeatured').checked,
+      is_for_sale: document.getElementById('carForSale').checked,
+      is_for_rent: document.getElementById('carForRent').checked,
+    };
+    try {
+      // 1) Création ou modification du véhicule
+      let carId = id;
+      if (id) {
+        await API.put(`/cars/${id}/edit/`, payload);
+      } else {
+        const created = await API.post('/cars/create/', payload);
+        carId = created.id;
+      }
+
+      // 2) Upload des photos sélectionnées vers /cars/{id}/images/
+      const files = document.getElementById('carImages').files;
+      if (files && files.length && carId) {
+        const fd = new FormData();
+        Array.from(files).forEach(f => fd.append('images', f));
+        fd.append('is_main', 'true');  // la 1ʳᵉ photo devient l'image principale
+        try {
+          await API.upload(`/cars/${carId}/images/`, fd);
+        } catch {
+          Toast.warning('Véhicule enregistré, mais erreur sur l\'upload des photos.');
+        }
+      }
+
+      this.modal.hide();
+      Toast.success(id ? 'Voiture modifiée !' : 'Voiture ajoutée !');
+      this.loadCars();
+      this.loadQuickStats();   // rafraîchit les compteurs (ex. après une vente)
+    } catch (e) {
+      const msg = Object.values(e.data||{}).flat().join(' ');
+      Toast.error(msg || 'Erreur lors de l\'enregistrement.');
+    }
+  },
+
+  async delete(id) {
+    if (!confirm('Supprimer ce véhicule ? Cette action est irréversible.')) return;
+    try {
+      await API.delete(`/cars/${id}/edit/`);
+      Toast.success('Voiture supprimée.');
+      this.loadCars();
+      this.loadQuickStats();
+    } catch { Toast.error('Erreur lors de la suppression.'); }
+  },
+
+  exportCSV() { Toast.info('Export CSV en cours de préparation...'); }
+};
+
+document.addEventListener('DOMContentLoaded', () => CarsAdmin.init());
+document.querySelector('[data-bs-target="#addCarModal"]')?.addEventListener('click', () => CarsAdmin.openAdd());
+</script>
+{% endblock %}

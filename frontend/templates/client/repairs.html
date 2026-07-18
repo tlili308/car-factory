@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Suivi réparations - Car Factory{% endblock %}
+{% block content %}
+<div style="background:linear-gradient(135deg,#0f172a,#1e3a5f);padding:3rem 0 2rem;">
+  <div class="container-xl">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+      <div>
+        <h1 class="text-white fw-800 mb-0"><i class="bi bi-tools me-2 text-warning"></i>Suivi réparations</h1>
+        <p class="text-secondary mb-0">Statut, mécanicien assigné et rendez-vous de dépôt</p>
+      </div>
+      <a href="/reparation/" class="btn btn-warning fw-600"><i class="bi bi-plus-lg me-1"></i>Nouvelle demande + RDV</a>
+    </div>
+  </div>
+</div>
+<div class="container-xl py-4">
+  <div id="repairsList" class="row g-3">
+    <div class="col-12 text-center py-5"><div class="loading-spinner mx-auto" style="width:40px;height:40px;border-color:rgba(245,166,35,0.3);border-top-color:var(--cf-gold);"></div></div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  if (!Auth.isAuthenticated()) { window.location.href = '/connexion/'; return; }
+  try {
+    const data = await API.get('/repairs/', { ordering: '-created_at' });
+    const el = document.getElementById('repairsList');
+    if (!data.results?.length) {
+      el.innerHTML = `<div class="col-12 text-center py-5">
+        <i class="bi bi-tools display-1 text-muted"></i>
+        <h5 class="mt-3 text-muted">Aucune réparation</h5>
+        <a href="/reparation/" class="btn btn-warning mt-2">Nouvelle demande + RDV</a>
+      </div>`; return;
+    }
+    const stCls = { pending:'pending', diagnosed:'active', in_progress:'active', waiting_parts:'pending', completed:'completed', delivered:'completed', cancelled:'cancelled' };
+    const prioClass = { urgent:'danger', high:'warning', normal:'info', low:'secondary' };
+    const steps = ['pending','diagnosed','in_progress','completed','delivered'];
+    el.innerHTML = data.results.map(r => {
+      const stepIdx = steps.indexOf(r.status);
+      const pct = stepIdx >= 0 ? Math.round((stepIdx / (steps.length-1)) * 100) : 0;
+      return `
+      <div class="col-12">
+        <div class="cf-form-card">
+          <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+            <div>
+              <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                <span class="fw-700 text-dark">Réparation #${r.id}</span>
+                <span class="status-badge status-${stCls[r.status]||'pending'}">${r.status_display}</span>
+                <span class="badge bg-${prioClass[r.priority]||'secondary'} rounded-pill">${r.priority_display}</span>
+              </div>
+              <div class="small text-secondary">${r.client_car_brand} ${r.client_car_model} ${r.client_car_year||''} ${r.client_car_registration ? '· '+r.client_car_registration : ''}</div>
+              <div class="small text-secondary mt-1"><i class="bi bi-person-gear me-1"></i>${r.employee_name || 'Non assigné'} · ${r.category_name || 'Général'}</div>
+              ${r.appointment_date ? `<div class="small text-secondary mt-1"><i class="bi bi-calendar-check me-1"></i>RDV dépôt : ${new Date(r.appointment_date).toLocaleDateString('fr-TN')} à ${String(r.appointment_time||'').slice(0,5)}</div>` : ''}
+            </div>
+            <div class="text-end">
+              ${r.estimated_price ? `<div class="small text-secondary">Estimé: <strong class="text-dark">${Number(r.estimated_price).toLocaleString('fr-TN')} TND</strong></div>` : ''}
+              ${r.final_price ? `<div class="text-warning fw-700">Final: ${Number(r.final_price).toLocaleString('fr-TN')} TND</div>` : ''}
+              <a href="/mes-reparations/${r.id}/" class="btn btn-outline-warning btn-sm mt-1">Voir détail</a>
+            </div>
+          </div>
+          <div class="mb-1 d-flex justify-content-between small text-secondary">
+            <span>Progression</span><span class="fw-600 text-dark">${pct}%</span>
+          </div>
+          <div class="progress" style="height:6px;border-radius:3px;background:#e2e8f0;">
+            <div class="progress-bar bg-warning" style="width:${pct}%;border-radius:3px;"></div>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  } catch { Toast.error('Erreur lors du chargement.'); }
+});
+</script>
+{% endblock %}

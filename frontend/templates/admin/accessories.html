@@ -1,0 +1,309 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Accessoires - Admin Car Factory{% endblock %}
+{% block content %}
+<div class="d-flex" style="min-height:100vh;">
+  <nav class="d-none d-lg-flex flex-column" style="width:260px;min-height:100vh;background:linear-gradient(180deg,#0f172a,#1e3a5f);position:fixed;top:0;left:0;z-index:100;padding-top:4rem;">
+    <div class="px-3 py-3 border-bottom border-white border-opacity-10">
+      <div class="d-flex align-items-center gap-2">
+        <div class="rounded-circle bg-warning d-flex align-items-center justify-content-center" style="width:36px;height:36px;"><i class="bi bi-shield-check text-dark fw-bold"></i></div>
+        <div><div class="text-white fw-700 small">Administration</div><div class="text-warning" style="font-size:0.7rem;">Car Factory</div></div>
+      </div>
+    </div>
+    <div class="flex-grow-1 py-2">
+      <a href="/dashboard/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-grid"></i><span class="small">Tableau de bord</span></a>
+      <a href="/dashboard/voitures/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-car-front"></i><span class="small">Voitures</span></a>
+      <a href="/dashboard/commandes/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-bag-check"></i><span class="small">Commandes</span></a>
+      <a href="/dashboard/locations/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-calendar-check"></i><span class="small">Locations</span></a>
+      <a href="/dashboard/reparations/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-tools"></i><span class="small">Réparations</span></a>
+      <a href="/dashboard/rendez-vous/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-calendar3"></i><span class="small">Rendez-vous</span></a>
+      <a href="/dashboard/accessoires/" class="d-flex align-items-center gap-2 px-3 py-2 text-white text-decoration-none" style="background:rgba(245,166,35,0.15);border-left:3px solid var(--cf-gold);"><i class="bi bi-bag text-warning"></i><span class="small fw-600">Accessoires</span></a>
+      <a href="/dashboard/pieces/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-gear-wide"></i><span class="small">Pièces</span></a>
+      <a href="/dashboard/employes/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-person-badge"></i><span class="small">Employés</span></a>
+      <a href="/dashboard/clients/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-people"></i><span class="small">Clients</span></a>
+      <a href="/dashboard/paiements/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-credit-card"></i><span class="small">Paiements</span></a>
+      <a href="/dashboard/avis/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-star"></i><span class="small">Avis</span></a>
+    </div>
+    <div class="px-3 py-3 border-top border-white border-opacity-10">
+      <a href="/dashboard/ajouter/" class="btn btn-warning w-100 fw-700 py-2" style="border-radius:12px;">
+        <i class="bi bi-plus-circle-fill me-2"></i>Ajouter un produit
+      </a>
+    </div>
+  </nav>
+  <div class="flex-grow-1" style="margin-left:260px;">
+    <div style="background:linear-gradient(135deg,#0f172a,#1e3a5f);padding:2rem 2rem 1.5rem;">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h1 class="text-white fw-800 mb-0 h4"><i class="bi bi-bag me-2 text-warning"></i>Gestion des Accessoires</h1>
+          <p class="text-secondary mb-0 small">Catalogue d'accessoires automobile</p>
+        </div>
+        <button class="btn btn-warning fw-600" onclick="AccAdmin.openModal()"><i class="bi bi-plus-lg me-1"></i>Nouvel accessoire</button>
+      </div>
+    </div>
+    <div class="p-4">
+      <div class="row g-3 mb-4">
+        <div class="col-md-3"><div class="stat-card"><div class="stat-value" id="accStatTotal">-</div><div class="stat-label">Total accessoires</div></div></div>
+        <div class="col-md-3"><div class="stat-card"><div class="stat-value text-warning" id="accStatLow">-</div><div class="stat-label">Stock faible</div></div></div>
+        <div class="col-md-3"><div class="stat-card"><div class="stat-value text-danger" id="accStatOut">-</div><div class="stat-label">Épuisés</div></div></div>
+        <div class="col-md-3"><div class="stat-card"><div class="stat-value text-warning" id="accStatValue">-</div><div class="stat-label">Valeur stock</div></div></div>
+      </div>
+      <div class="cf-form-card mb-3">
+        <div class="row g-2">
+          <div class="col-md-4"><input type="text" class="form-control cf-input" id="accSearch" placeholder="Nom, référence..."></div>
+          <div class="col-md-3"><select class="form-select cf-input" id="accCatFilter"><option value="">Toutes catégories</option></select></div>
+          <div class="col-md-2">
+            <select class="form-select cf-input" id="accStockFilter">
+              <option value="">Tout stock</option>
+              <option value="low">Stock faible</option>
+              <option value="out">Épuisé</option>
+            </select>
+          </div>
+          <div class="col-md-3"><button class="btn btn-outline-secondary w-100" onclick="AccAdmin.load()"><i class="bi bi-search me-1"></i>Filtrer</button></div>
+        </div>
+      </div>
+      <div class="cf-form-card p-0 overflow-hidden">
+        <table class="table cf-table mb-0">
+          <thead>
+            <tr><th>Référence</th><th>Accessoire</th><th>Catégorie</th><th>Marque</th><th>Prix</th><th>Stock</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="accBody">
+            <tr><td colspan="7" class="text-center py-4"><div class="loading-spinner mx-auto" style="width:30px;height:30px;border-color:rgba(245,166,35,0.3);border-top-color:var(--cf-gold);"></div></td></tr>
+          </tbody>
+        </table>
+        <div id="accPagination" class="p-3"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal fade" id="accModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content" style="background:#1a2744;border:1px solid rgba(255,255,255,0.1);">
+      <div class="modal-header border-bottom border-white border-opacity-10">
+        <h5 class="modal-title text-white fw-700" id="accModalTitle">Nouvel accessoire</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="accId">
+        <div class="row g-3">
+          <div class="col-md-8">
+            <label class="cf-label">Nom *</label>
+            <input type="text" class="form-control cf-input" id="accName" required>
+          </div>
+          <div class="col-md-4">
+            <label class="cf-label">Référence *</label>
+            <input type="text" class="form-control cf-input" id="accRef" required>
+          </div>
+          <div class="col-md-6">
+            <label class="cf-label">Catégorie *</label>
+            <select class="form-select cf-input" id="accCat"></select>
+          </div>
+          <div class="col-md-6">
+            <label class="cf-label">Marque</label>
+            <input type="text" class="form-control cf-input" id="accBrand">
+          </div>
+          <div class="col-md-4">
+            <label class="cf-label">Prix (TND) *</label>
+            <input type="number" class="form-control cf-input" id="accPrice" min="0" step="0.01" required>
+          </div>
+          <div class="col-md-4">
+            <label class="cf-label">Stock *</label>
+            <input type="number" class="form-control cf-input" id="accStock" min="0" required>
+          </div>
+          <div class="col-md-4">
+            <label class="cf-label">Seuil alerte stock</label>
+            <input type="number" class="form-control cf-input" id="accLowThreshold" min="0" value="5">
+          </div>
+          <div class="col-12">
+            <label class="cf-label">Description</label>
+            <textarea class="form-control cf-input" id="accDesc" rows="3"></textarea>
+          </div>
+          <div class="col-12">
+            <label class="cf-label">Photo de l'accessoire</label>
+            <div class="border border-dashed rounded-3 p-3 text-center" style="border-style:dashed!important;cursor:pointer;border-color:rgba(255,255,255,0.2);" onclick="document.getElementById('accImageFile').click()">
+              <div id="accImgPreview" class="mb-2 d-none">
+                <img id="accImgPreviewImg" src="" alt="preview" style="max-height:120px;max-width:100%;border-radius:8px;object-fit:cover;">
+              </div>
+              <div id="accImgPlaceholder">
+                <i class="bi bi-cloud-upload text-muted" style="font-size:1.8rem;"></i>
+                <p class="text-muted small mb-0 mt-1">Cliquer pour choisir une image</p>
+              </div>
+            </div>
+            <input type="file" id="accImageFile" accept="image/*" class="d-none">
+          </div>
+          <div class="col-12">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="accActive" checked>
+              <label class="form-check-label text-secondary">Accessoire actif</label>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer border-top border-white border-opacity-10">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+        <button class="btn btn-warning fw-600" onclick="AccAdmin.save()"><i class="bi bi-check-lg me-1"></i>Enregistrer</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (!Auth.isAuthenticated() || Auth.getUser()?.role !== 'admin') { window.location.href = '/connexion/'; return; }
+  AccAdmin.init();
+});
+
+const AccAdmin = {
+  page: 1, filters: {}, categories: [],
+  async init() {
+    await Promise.all([this.loadStats(), this.loadCategories()]);
+    this.load();
+    let t;
+    document.getElementById('accSearch').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { this.filters.search = e.target.value; this.page=1; this.load(); }, 400); });
+    document.getElementById('accCatFilter').addEventListener('change', e => { this.filters.category = e.target.value; this.page=1; this.load(); });
+    document.getElementById('accStockFilter').addEventListener('change', e => { this.filters.stock_status = e.target.value; this.page=1; this.load(); });
+    document.getElementById('accImageFile').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        document.getElementById('accImgPreviewImg').src = ev.target.result;
+        document.getElementById('accImgPreview').classList.remove('d-none');
+        document.getElementById('accImgPlaceholder').classList.add('d-none');
+      };
+      reader.readAsDataURL(file);
+    });
+  },
+  async loadStats() {
+    try {
+      const data = await API.get('/accessories/stats/');
+      document.getElementById('accStatTotal').textContent = data.total ?? '-';
+      document.getElementById('accStatLow').textContent = data.low_stock ?? '-';
+      document.getElementById('accStatOut').textContent = data.out_of_stock ?? '-';
+      document.getElementById('accStatValue').textContent = data.stock_value ? Number(data.stock_value).toLocaleString('fr-TN')+' TND' : '-';
+    } catch {}
+  },
+  async loadCategories() {
+    try {
+      const data = await API.get('/accessories/categories/');
+      this.categories = data.results || data;
+      const sel = document.getElementById('accCatFilter');
+      const sel2 = document.getElementById('accCat');
+      this.categories.forEach(c => {
+        sel.innerHTML += `<option value="${c.id}">${c.name}</option>`;
+        sel2.innerHTML += `<option value="${c.id}">${c.name}</option>`;
+      });
+    } catch {}
+  },
+  async load() {
+    const body = document.getElementById('accBody');
+    body.innerHTML = '<tr><td colspan="7" class="text-center py-4"><div class="loading-spinner mx-auto" style="width:30px;height:30px;border-color:rgba(245,166,35,0.3);border-top-color:var(--cf-gold);"></div></td></tr>';
+    try {
+      const data = await API.get('/accessories/', { ...this.filters, page: this.page });
+      const rows = data.results || data;
+      if (!rows.length) { body.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">Aucun accessoire trouvé</td></tr>'; return; }
+      body.innerHTML = rows.map(a => `
+        <tr>
+          <td class="text-muted small font-monospace">${a.reference||'-'}</td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              ${a.image?`<img src="${a.image}" style="width:32px;height:32px;object-fit:cover;border-radius:4px;" onerror="this.style.display='none'">`:'<div style="width:32px;height:32px;background:rgba(255,255,255,0.05);border-radius:4px;"></div>'}
+              <div class="fw-600 text-white small">${a.name}</div>
+            </div>
+          </td>
+          <td class="text-muted small">${a.category_name||'-'}</td>
+          <td class="text-muted small">${a.brand||'-'}</td>
+          <td class="text-warning fw-700 small">${Number(a.price).toLocaleString('fr-TN')} TND</td>
+          <td>
+            <span class="badge ${a.stock===0?'bg-danger':a.is_low_stock?'bg-warning text-dark':'bg-success'} bg-opacity-20 border" style="font-size:0.7rem;">
+              ${a.stock===0?'Épuisé':a.is_low_stock?`Faible (${a.stock})`:`${a.stock} en stock`}
+            </span>
+          </td>
+          <td>
+            <div class="d-flex gap-1">
+              <button class="btn btn-outline-warning btn-sm" onclick="AccAdmin.edit(${a.id})" title="Modifier"><i class="bi bi-pencil"></i></button>
+              <button class="btn btn-outline-danger btn-sm" onclick="AccAdmin.remove(${a.id})" title="Supprimer"><i class="bi bi-trash"></i></button>
+            </div>
+          </td>
+        </tr>`).join('');
+      this.renderPagination(data);
+    } catch { body.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-danger">Erreur de chargement</td></tr>'; }
+  },
+  renderPagination(data) {
+    const el = document.getElementById('accPagination');
+    if (!data.count || Math.ceil(data.count/20) <= 1) { el.innerHTML=''; return; }
+    const total = Math.ceil(data.count/20);
+    el.innerHTML = `<nav><ul class="pagination pagination-sm mb-0 justify-content-center">
+      <li class="page-item ${this.page===1?'disabled':''}"><a class="page-link cf-pagination" href="#" onclick="AccAdmin.goPage(${this.page-1})">‹</a></li>
+      ${Array.from({length:Math.min(total,5)},(_,i)=>i+1).map(p=>`<li class="page-item ${p===this.page?'active':''}"><a class="page-link cf-pagination" href="#" onclick="AccAdmin.goPage(${p})">${p}</a></li>`).join('')}
+      <li class="page-item ${this.page===total?'disabled':''}"><a class="page-link cf-pagination" href="#" onclick="AccAdmin.goPage(${this.page+1})">›</a></li>
+    </ul></nav>`;
+  },
+  goPage(p) { this.page = p; this.load(); },
+  openModal(acc = null) {
+    ['accId','accName','accRef','accBrand','accPrice','accStock','accDesc'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('accLowThreshold').value = '5';
+    document.getElementById('accActive').checked = true;
+    document.getElementById('accImageFile').value = '';
+    document.getElementById('accImgPreview').classList.add('d-none');
+    document.getElementById('accImgPlaceholder').classList.remove('d-none');
+    document.getElementById('accModalTitle').textContent = acc ? 'Modifier accessoire' : 'Nouvel accessoire';
+    if (acc) {
+      document.getElementById('accId').value = acc.id;
+      document.getElementById('accName').value = acc.name || '';
+      document.getElementById('accRef').value = acc.reference || '';
+      document.getElementById('accBrand').value = acc.brand || '';
+      document.getElementById('accPrice').value = acc.price || '';
+      document.getElementById('accStock').value = acc.stock || '';
+      document.getElementById('accLowThreshold').value = acc.min_stock || 5;
+      document.getElementById('accDesc').value = acc.description || '';
+      document.getElementById('accActive').checked = acc.is_active ?? true;
+      document.getElementById('accCat').value = acc.category || '';
+      if (acc.image) {
+        document.getElementById('accImgPreviewImg').src = acc.image;
+        document.getElementById('accImgPreview').classList.remove('d-none');
+        document.getElementById('accImgPlaceholder').classList.add('d-none');
+      }
+    }
+    new bootstrap.Modal(document.getElementById('accModal')).show();
+  },
+  async edit(id) {
+    // Lecture via la route /manage/ (RetrieveUpdateDestroy) et non /<slug>/
+    try { const a = await API.get(`/accessories/${id}/manage/`); this.openModal(a); }
+    catch { Toast.error('Erreur de chargement.'); }
+  },
+  async save() {
+    const id = document.getElementById('accId').value;
+    const formData = new FormData();
+    formData.append('name', document.getElementById('accName').value);
+    formData.append('reference', document.getElementById('accRef').value);
+    formData.append('brand', document.getElementById('accBrand').value);
+    formData.append('price', document.getElementById('accPrice').value);
+    formData.append('stock', document.getElementById('accStock').value);
+    formData.append('min_stock', document.getElementById('accLowThreshold').value || 5);
+    formData.append('description', document.getElementById('accDesc').value);
+    formData.append('category', document.getElementById('accCat').value);
+    formData.append('is_active', document.getElementById('accActive').checked);
+    const imgFile = document.getElementById('accImageFile').files[0];
+    if (imgFile) formData.append('image', imgFile);
+    try {
+      if (id) await API.uploadPatch(`/accessories/${id}/manage/`, formData);
+      else await API.upload('/accessories/create/', formData);
+      bootstrap.Modal.getInstance(document.getElementById('accModal')).hide();
+      Toast.success(id ? 'Accessoire mis à jour.' : 'Accessoire créé.');
+      this.load(); this.loadStats();
+    } catch (e) {
+      const msg = Object.values(e.data || {}).flat().join(' ');
+      Toast.error(msg || 'Erreur lors de l\'enregistrement.');
+    }
+  },
+  async remove(id) {
+    if (!confirm('Supprimer cet accessoire ?')) return;
+    try { await API.delete(`/accessories/${id}/manage/`); Toast.success('Supprimé.'); this.load(); this.loadStats(); }
+    catch { Toast.error('Erreur lors de la suppression.'); }
+  }
+};
+</script>
+{% endblock %}

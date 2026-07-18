@@ -1,0 +1,123 @@
+@startuml UseCase_CarFactory
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+title Diagramme de cas d'utilisation - Car Factory
+
+actor "Visiteur" as Visitor
+actor "Client" as Client
+actor "Employé" as Employee
+actor "Admin" as Admin
+actor "Système de Paiement" as Payment <<system>>
+actor "Service Email/SMS" as Notif <<system>>
+
+Client --|> Visitor
+Employee --|> Client
+Admin --|> Employee
+
+rectangle "Plateforme Car Factory" {
+
+  package "Authentification" {
+    usecase "S'inscrire" as UC_Register
+    usecase "Se connecter" as UC_Login
+    usecase "Gérer son profil" as UC_Profile
+  }
+
+  package "Catalogue" {
+    usecase "Consulter voitures" as UC_BrowseCars
+    usecase "Consulter accessoires" as UC_BrowseAcc
+    usecase "Consulter pièces" as UC_BrowseParts
+    usecase "Filtrer / Rechercher" as UC_Filter
+    usecase "Voir détails" as UC_Details
+  }
+
+  package "Achat / Commande" {
+    usecase "Ajouter au panier" as UC_Cart
+    usecase "Passer commande" as UC_Order
+    usecase "Payer en ligne" as UC_Pay
+    usecase "Télécharger facture" as UC_Invoice
+  }
+
+  package "Location" {
+    usecase "Voir disponibilité" as UC_Calendar
+    usecase "Réserver une voiture" as UC_Rent
+    usecase "Annuler réservation" as UC_CancelRent
+  }
+
+  package "Réparation" {
+    usecase "Demander réparation" as UC_AskRepair
+    usecase "Suivre statut réparation" as UC_TrackRepair
+    usecase "Assigner réparation" as UC_AssignRepair
+    usecase "Mettre à jour statut" as UC_UpdateRepair
+  }
+
+  package "Rendez-vous" {
+    usecase "Prendre rendez-vous" as UC_Appointment
+    usecase "Gérer planning" as UC_Planning
+  }
+
+  package "Avis & Notifications" {
+    usecase "Laisser un avis" as UC_Review
+    usecase "Recevoir notifications" as UC_Notif
+  }
+
+  package "Administration" {
+    usecase "Gérer voitures / pièces" as UC_ManageCatalog
+    usecase "Gérer employés" as UC_ManageEmp
+    usecase "Gérer clients" as UC_ManageClients
+    usecase "Consulter statistiques" as UC_Stats
+    usecase "Gérer paiements" as UC_ManagePay
+  }
+}
+
+' Visitor
+Visitor --> UC_Register
+Visitor --> UC_Login
+Visitor --> UC_BrowseCars
+Visitor --> UC_BrowseAcc
+Visitor --> UC_BrowseParts
+Visitor --> UC_Filter
+Visitor --> UC_Details
+
+' Client
+Client --> UC_Profile
+Client --> UC_Cart
+Client --> UC_Order
+Client --> UC_Pay
+Client --> UC_Invoice
+Client --> UC_Calendar
+Client --> UC_Rent
+Client --> UC_CancelRent
+Client --> UC_AskRepair
+Client --> UC_TrackRepair
+Client --> UC_Appointment
+Client --> UC_Review
+Client --> UC_Notif
+
+' Employee
+Employee --> UC_AssignRepair
+Employee --> UC_UpdateRepair
+Employee --> UC_Planning
+Employee --> UC_ManageClients
+
+' Admin
+Admin --> UC_ManageCatalog
+Admin --> UC_ManageEmp
+Admin --> UC_Stats
+Admin --> UC_ManagePay
+
+' Includes / Extends
+UC_Order ..> UC_Pay : <<include>>
+UC_Pay ..> UC_Invoice : <<include>>
+UC_Rent ..> UC_Pay : <<include>>
+UC_Rent ..> UC_Calendar : <<include>>
+UC_Cart ..> UC_Login : <<include>>
+UC_Order ..> UC_Notif : <<extend>>
+UC_AskRepair ..> UC_Notif : <<extend>>
+UC_UpdateRepair ..> UC_Notif : <<extend>>
+
+' External systems
+UC_Pay --> Payment
+UC_Notif --> Notif
+
+@enduml

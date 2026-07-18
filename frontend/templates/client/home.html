@@ -1,0 +1,414 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Car Factory — Votre Partenaire Automobile{% endblock %}
+
+{% block extra_css %}
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap');
+
+/* ============ SCOPE FUTURISTE : .cfx ============ */
+.cfx{
+  --bg:#06080f; --bg2:#0a1020;
+  --gold:#f5a623; --gold-2:#ffd166;
+  --neon:#22d3ee; --neon-2:#38bdf8;
+  --txt:#e6ebf5; --muted:#94a3b8;
+  --glass:rgba(255,255,255,.045);
+  --glass-brd:rgba(255,255,255,.10);
+  position:relative; background:var(--bg); color:var(--txt);
+  overflow:hidden; font-family:'Inter',sans-serif;
+}
+.cfx .display-font{font-family:'Space Grotesk','Inter',sans-serif; letter-spacing:-.5px;}
+
+/* fond animé : grille + halos */
+.cfx::before{
+  content:""; position:absolute; inset:0; z-index:0; pointer-events:none;
+  background-image:
+    linear-gradient(rgba(56,189,248,.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(56,189,248,.05) 1px,transparent 1px);
+  background-size:46px 46px;
+  mask-image:radial-gradient(ellipse 90% 60% at 50% 0%,#000 30%,transparent 75%);
+}
+.cfx-orb{position:absolute; border-radius:50%; filter:blur(90px); opacity:.5; z-index:0; pointer-events:none;}
+.cfx-orb.o1{width:520px;height:520px;background:radial-gradient(circle,rgba(245,166,35,.55),transparent 65%);top:-160px;right:-120px;animation:floaty 14s ease-in-out infinite;}
+.cfx-orb.o2{width:460px;height:460px;background:radial-gradient(circle,rgba(34,211,238,.45),transparent 65%);bottom:-180px;left:-120px;animation:floaty 18s ease-in-out infinite reverse;}
+@keyframes floaty{0%,100%{transform:translate(0,0)}50%{transform:translate(30px,-30px)}}
+.cfx section{position:relative; z-index:1;}
+
+/* ---------- HERO ---------- */
+.cfx-hero{padding:8.5rem 0 5rem;}
+.cfx-chip{
+  display:inline-flex;align-items:center;gap:.5rem;
+  padding:.45rem 1rem;border-radius:999px;font-size:.78rem;font-weight:600;
+  color:var(--gold-2);background:rgba(245,166,35,.10);
+  border:1px solid rgba(245,166,35,.30);backdrop-filter:blur(6px);
+}
+.cfx-chip .dot{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold);animation:pulse 1.8s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.cfx-h1{
+  font-size:clamp(2.4rem,5vw,4rem);font-weight:700;line-height:1.05;margin:1.3rem 0 1rem;
+}
+.cfx-h1 .grad{
+  background:linear-gradient(110deg,var(--gold) 0%,var(--gold-2) 30%,#fff 55%,var(--neon) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  background-size:200% auto;animation:shine 6s linear infinite;
+}
+@keyframes shine{to{background-position:200% center}}
+.cfx-sub{color:var(--muted);font-size:1.1rem;max-width:32rem;}
+
+/* barre de recherche glass */
+.cfx-search{
+  margin-top:2rem;padding:1rem;border-radius:18px;
+  background:var(--glass);border:1px solid var(--glass-brd);
+  backdrop-filter:blur(14px);box-shadow:0 20px 60px rgba(0,0,0,.45);
+}
+.cfx-search .form-select{
+  background:rgba(8,14,28,.85);border:1px solid rgba(255,255,255,.12);color:var(--txt);
+  border-radius:12px;padding:.7rem .9rem;font-size:.92rem;
+}
+.cfx-search .form-select:focus{border-color:var(--neon);box-shadow:0 0 0 3px rgba(34,211,238,.2);}
+.cfx-search .form-select option{background:#0a1020;}
+.btn-cfx{
+  border:none;border-radius:12px;font-weight:700;color:#0a0e1a;
+  background:linear-gradient(135deg,var(--gold),var(--gold-2));
+  box-shadow:0 8px 26px rgba(245,166,35,.4);transition:transform .15s,box-shadow .2s;
+}
+.btn-cfx:hover{transform:translateY(-2px);box-shadow:0 12px 34px rgba(245,166,35,.55);color:#0a0e1a;}
+.btn-ghost{
+  border:1px solid rgba(255,255,255,.22);border-radius:12px;color:var(--txt);font-weight:600;
+  background:rgba(255,255,255,.03);transition:.2s;
+}
+.btn-ghost:hover{background:rgba(255,255,255,.09);color:#fff;border-color:var(--neon);}
+
+/* stats hero */
+.cfx-stats{display:flex;gap:2rem;margin-top:2.2rem;flex-wrap:wrap;}
+.cfx-stat .n{font-family:'Space Grotesk';font-size:1.9rem;font-weight:700;color:#fff;}
+.cfx-stat .n .text-grad{background:linear-gradient(120deg,var(--gold),var(--neon));-webkit-background-clip:text;background-clip:text;color:transparent;}
+.cfx-stat .l{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;}
+
+/* visuel hero droite */
+.cfx-visual{position:relative;height:420px;display:flex;align-items:center;justify-content:center;}
+.cfx-ring{position:absolute;border-radius:50%;border:1px solid rgba(56,189,248,.25);}
+.cfx-ring.r1{width:380px;height:380px;animation:spin 26s linear infinite;}
+.cfx-ring.r2{width:280px;height:280px;border-color:rgba(245,166,35,.30);animation:spin 18s linear infinite reverse;}
+.cfx-ring.r3{width:180px;height:180px;border-color:rgba(255,255,255,.12);}
+@keyframes spin{to{transform:rotate(360deg)}}
+.cfx-core{
+  width:200px;height:200px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 30% 30%,rgba(245,166,35,.30),rgba(10,16,32,.6));
+  border:1px solid rgba(245,166,35,.4);box-shadow:0 0 80px rgba(245,166,35,.35),inset 0 0 40px rgba(34,211,238,.15);
+}
+.cfx-core i{font-size:5rem;background:linear-gradient(135deg,var(--gold),var(--neon));-webkit-background-clip:text;background-clip:text;color:transparent;}
+.cfx-float{
+  position:absolute;background:var(--glass);border:1px solid var(--glass-brd);backdrop-filter:blur(12px);
+  border-radius:14px;padding:.6rem .85rem;display:flex;align-items:center;gap:.6rem;box-shadow:0 12px 30px rgba(0,0,0,.5);
+  animation:floaty 6s ease-in-out infinite;
+}
+.cfx-float .ic{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.05rem;}
+.cfx-float small{color:var(--muted);font-size:.68rem;display:block;}
+.cfx-float b{color:#fff;font-size:.85rem;}
+.cfx-float.f1{top:24px;right:0;}
+.cfx-float.f2{bottom:34px;left:-10px;animation-delay:1.5s;}
+.cfx-float.f3{top:48%;right:-12px;animation-delay:.8s;}
+
+/* ---------- bandeau confiance ---------- */
+.cfx-trust{border-top:1px solid rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.06);padding:1.6rem 0;}
+.cfx-trust .item{display:flex;align-items:center;gap:.8rem;color:var(--muted);font-size:.9rem;}
+.cfx-trust .item i{font-size:1.4rem;color:var(--gold);}
+
+/* ---------- titres de section ---------- */
+.cfx-tag{display:inline-block;color:var(--neon);font-weight:700;font-size:.78rem;letter-spacing:2px;text-transform:uppercase;}
+.cfx-title{font-family:'Space Grotesk';font-weight:700;font-size:clamp(1.7rem,3.5vw,2.5rem);color:#fff;margin-top:.4rem;}
+.cfx-title .hl{color:var(--gold);}
+.cfx-lead{color:var(--muted);}
+
+/* ---------- cartes services glass ---------- */
+.cfx-service{
+  height:100%;padding:1.8rem;border-radius:18px;background:var(--glass);border:1px solid var(--glass-brd);
+  backdrop-filter:blur(10px);transition:transform .2s,border-color .2s,box-shadow .2s;position:relative;overflow:hidden;
+  cursor:pointer;
+}
+.cfx-service::after{content:"";position:absolute;inset:0;background:radial-gradient(400px circle at var(--mx,50%) var(--my,0%),rgba(34,211,238,.10),transparent 60%);opacity:0;transition:opacity .3s;}
+.cfx-service:hover{transform:translateY(-6px);border-color:rgba(245,166,35,.45);box-shadow:0 22px 50px rgba(0,0,0,.5);}
+.cfx-service:hover::after{opacity:1;}
+.cfx-sicon{width:58px;height:58px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;margin-bottom:1rem;color:#fff;}
+.cfx-link{color:var(--gold-2);font-weight:600;font-size:.9rem;text-decoration:none;display:inline-flex;align-items:center;gap:.35rem;transition:gap .2s;}
+.cfx-link:hover{gap:.7rem;color:var(--gold-2);}
+
+/* ---------- avis ---------- */
+.cfx-review{height:100%;padding:1.6rem;border-radius:16px;background:var(--glass);border:1px solid var(--glass-brd);backdrop-filter:blur(10px);transition:.2s;}
+.cfx-review:hover{border-color:rgba(34,211,238,.4);transform:translateY(-4px);}
+.cfx-avatar{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#0a0e1a;background:linear-gradient(135deg,var(--gold),var(--gold-2));}
+
+/* ---------- CTA ---------- */
+.cfx-cta{margin:1rem auto 4rem;max-width:1100px;border-radius:26px;padding:3.4rem 2rem;text-align:center;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,rgba(245,166,35,.14),rgba(34,211,238,.10));border:1px solid rgba(255,255,255,.12);}
+.cfx-cta h2{font-family:'Space Grotesk';font-weight:700;color:#fff;}
+
+/* utilitaires */
+.cfx .text-muted2{color:var(--muted)!important;}
+@media(max-width:991px){.cfx-hero{padding:7rem 0 3rem;}.cfx-visual{display:none;}}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="cfx">
+  <span class="cfx-orb o1"></span>
+  <span class="cfx-orb o2"></span>
+
+  <!-- ───── HERO ───── -->
+  <section class="cfx-hero">
+    <div class="container-xl">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-6 animate__animated animate__fadeInUp">
+          <span class="cfx-chip"><span class="dot"></span> La référence automobile en Tunisie</span>
+          <h1 class="cfx-h1 display-font">
+            Conduisez vers<br><span class="grad">le futur</span>
+          </h1>
+          <p class="cfx-sub">
+            Vente, location, réparation, accessoires et pièces — une expérience automobile
+            unifiée, transparente et 100&nbsp;% en ligne.
+          </p>
+
+          <!-- Recherche -->
+          <div class="cfx-search">
+            <div class="row g-2">
+              <div class="col-md-4">
+                <select class="form-select" id="heroSearchBrand"><option value="">Marque</option></select>
+              </div>
+              <div class="col-md-4">
+                <select class="form-select" id="heroSearchModel"><option value="">Modèle</option></select>
+              </div>
+              <div class="col-md-4">
+                <select class="form-select" id="heroSearchBudget">
+                  <option value="">Budget</option>
+                  <option value="0,20000">Moins de 20 000 TND</option>
+                  <option value="20000,40000">20 000 – 40 000 TND</option>
+                  <option value="40000,70000">40 000 – 70 000 TND</option>
+                  <option value="70000,">Plus de 70 000 TND</option>
+                </select>
+              </div>
+              <div class="col-12 d-grid">
+                <button class="btn btn-cfx py-2" onclick="heroSearch()"><i class="bi bi-search me-2"></i>Rechercher un véhicule</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stats -->
+          <div class="cfx-stats">
+            <div class="cfx-stat"><div class="n"><span class="text-grad" id="heroStatCars">250+</span></div><div class="l">Véhicules</div></div>
+            <div class="cfx-stat"><div class="n"><span class="text-grad" id="heroStatClients">1 200+</span></div><div class="l">Clients satisfaits</div></div>
+            <div class="cfx-stat"><div class="n"><span class="text-grad">15</span></div><div class="l">Ans d'expérience</div></div>
+          </div>
+        </div>
+
+        <!-- Visuel futuriste -->
+        <div class="col-lg-6 animate__animated animate__fadeIn">
+          <div class="cfx-visual">
+            <div class="cfx-ring r1"></div>
+            <div class="cfx-ring r2"></div>
+            <div class="cfx-ring r3"></div>
+            <div class="cfx-core"><i class="bi bi-car-front-fill"></i></div>
+            <div class="cfx-float f1"><div class="ic" style="background:rgba(34,197,94,.15);color:#4ade80;"><i class="bi bi-shield-check"></i></div><div><small>Garantie</small><b>24 mois</b></div></div>
+            <div class="cfx-float f2"><div class="ic" style="background:rgba(245,166,35,.15);color:var(--gold);"><i class="bi bi-star-fill"></i></div><div><small>Note moyenne</small><b>4.9 / 5</b></div></div>
+            <div class="cfx-float f3"><div class="ic" style="background:rgba(34,211,238,.15);color:var(--neon);"><i class="bi bi-lightning-charge-fill"></i></div><div><small>Réponse</small><b>&lt; 24h</b></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───── BANDEAU CONFIANCE ───── -->
+  <section class="cfx-trust">
+    <div class="container-xl">
+      <div class="row g-3 text-center text-md-start">
+        <div class="col-6 col-md-3"><div class="item justify-content-center justify-content-md-start"><i class="bi bi-patch-check-fill"></i><span>Véhicules certifiés &amp; garantis</span></div></div>
+        <div class="col-6 col-md-3"><div class="item justify-content-center justify-content-md-start"><i class="bi bi-shield-lock-fill"></i><span>Paiement 100&nbsp;% sécurisé</span></div></div>
+        <div class="col-6 col-md-3"><div class="item justify-content-center justify-content-md-start"><i class="bi bi-headset"></i><span>Support 7j/7</span></div></div>
+        <div class="col-6 col-md-3"><div class="item justify-content-center justify-content-md-start"><i class="bi bi-truck"></i><span>Livraison sur toute la Tunisie</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───── SERVICES ───── -->
+  <section class="py-5 my-4">
+    <div class="container-xl">
+      <div class="text-center mb-5">
+        <span class="cfx-tag">Nos Services</span>
+        <h2 class="cfx-title">Une offre <span class="hl">complète</span> pour votre voiture</h2>
+        <p class="cfx-lead mt-2">De l'achat à l'entretien, nous vous accompagnons à chaque étape.</p>
+      </div>
+      <div class="row g-4" id="cfxServices">
+        <div class="col-lg-4 col-md-6"><div class="cfx-service js-tilt">
+          <div class="cfx-sicon" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8);"><i class="bi bi-car-front-fill"></i></div>
+          <h5 class="fw-700 text-white mb-2">Vente de Voitures</h5>
+          <p class="text-muted2 small mb-3">Véhicules neufs et occasions avec garantie. Filtres avancés et comparaison instantanée.</p>
+          <a href="/voitures/" class="cfx-link stretched-link">Voir le catalogue <i class="bi bi-arrow-right"></i></a>
+        </div></div>
+        <div class="col-lg-4 col-md-6"><div class="cfx-service js-tilt">
+          <div class="cfx-sicon" style="background:linear-gradient(135deg,#22c55e,#15803d);"><i class="bi bi-calendar-check-fill"></i></div>
+          <h5 class="fw-700 text-white mb-2">Location de Voitures</h5>
+          <p class="text-muted2 small mb-3">Courte et longue durée. Réservation en ligne avec disponibilité en temps réel.</p>
+          <a href="/location/" class="cfx-link stretched-link">Réserver maintenant <i class="bi bi-arrow-right"></i></a>
+        </div></div>
+        <div class="col-lg-4 col-md-6"><div class="cfx-service js-tilt">
+          <div class="cfx-sicon" style="background:linear-gradient(135deg,#f5a623,#e09410);"><i class="bi bi-tools"></i></div>
+          <h5 class="fw-700 text-white mb-2">Réparation &amp; RDV</h5>
+          <p class="text-muted2 small mb-3">Demande en ligne, mécanicien assigné automatiquement et créneau de dépôt du véhicule en une étape.</p>
+          <a href="/reparation/" class="cfx-link stretched-link">Demander une réparation <i class="bi bi-arrow-right"></i></a>
+        </div></div>
+        <div class="col-lg-4 col-md-6"><div class="cfx-service js-tilt">
+          <div class="cfx-sicon" style="background:linear-gradient(135deg,#a855f7,#7c3aed);"><i class="bi bi-bag-fill"></i></div>
+          <h5 class="fw-700 text-white mb-2">Accessoires</h5>
+          <p class="text-muted2 small mb-3">Tapis, housses, chargeurs et accessoires premium pour personnaliser votre voiture.</p>
+          <a href="/accessoires/" class="cfx-link stretched-link">Découvrir <i class="bi bi-arrow-right"></i></a>
+        </div></div>
+        <div class="col-lg-4 col-md-6"><div class="cfx-service js-tilt">
+          <div class="cfx-sicon" style="background:linear-gradient(135deg,#ef4444,#b91c1c);"><i class="bi bi-gear-wide-connected"></i></div>
+          <h5 class="fw-700 text-white mb-2">Pièces de Rechange</h5>
+          <p class="text-muted2 small mb-3">Stock complet de pièces OEM et compatibles. Recherche par modèle de véhicule.</p>
+          <a href="/pieces/" class="cfx-link stretched-link">Chercher une pièce <i class="bi bi-arrow-right"></i></a>
+        </div></div>
+        <div class="col-lg-4 col-md-6"><div class="cfx-service js-tilt">
+          <div class="cfx-sicon" style="background:linear-gradient(135deg,#22d3ee,#0891b2);"><i class="bi bi-search"></i></div>
+          <h5 class="fw-700 text-white mb-2">Entretien &amp; Essai</h5>
+          <p class="text-muted2 small mb-3">Révision, contrôle ou essai d'un véhicule. Pour une réparation, utilisez le formulaire dédié.</p>
+          <a href="/rendez-vous/" class="cfx-link stretched-link">Prendre rendez-vous <i class="bi bi-arrow-right"></i></a>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───── VOITURES À LA UNE ───── -->
+  <section class="py-5">
+    <div class="container-xl">
+      <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-3">
+        <div>
+          <span class="cfx-tag">Sélection</span>
+          <h2 class="cfx-title mb-0">Voitures <span class="hl">à la une</span></h2>
+        </div>
+        <a href="/voitures/" class="btn btn-ghost px-4 py-2">Voir tout le catalogue <i class="bi bi-arrow-right ms-1"></i></a>
+      </div>
+      <div class="row g-4" id="featuredCarsGrid">
+        <div class="col-12 text-center py-4">
+          <div class="loading-spinner" style="border-color:rgba(245,166,35,.3);border-top-color:var(--cf-gold,#f5a623);width:40px;height:40px;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───── AVIS ───── -->
+  <section class="py-5 my-3">
+    <div class="container-xl">
+      <div class="text-center mb-5">
+        <span class="cfx-tag">Avis Clients</span>
+        <h2 class="cfx-title">Ils nous font <span class="hl">confiance</span></h2>
+      </div>
+      <div class="row g-4" id="featuredReviews">
+        <div class="col-12 text-center"><div class="loading-spinner" style="width:32px;height:32px;border-color:rgba(245,166,35,.3);border-top-color:#f5a623;"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───── CTA ───── -->
+  <section>
+    <div class="cfx-cta">
+      <span class="cfx-orb o2" style="opacity:.25;"></span>
+      <h2 class="mb-3">Prêt à trouver votre voiture idéale ?</h2>
+      <p class="text-muted2 mb-4">Créez votre compte gratuitement et accédez à tous nos services en quelques clics.</p>
+      <div class="d-flex gap-3 justify-content-center flex-wrap">
+        <a href="/inscription/" class="btn btn-cfx btn-lg px-5"><i class="bi bi-person-plus me-2"></i>S'inscrire gratuitement</a>
+        <a href="/voitures/" class="btn btn-ghost btn-lg px-5"><i class="bi bi-search me-2"></i>Explorer le catalogue</a>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  // Marques (+ modèles dynamiques au changement de marque)
+  try {
+    const brands = await API.get('/cars/brands/');
+    const sel = document.getElementById('heroSearchBrand');
+    (brands.results || brands).forEach(b => { sel.innerHTML += `<option value="${b.id}">${b.name}</option>`; });
+    sel.addEventListener('change', loadModels);
+  } catch {}
+
+  // Voitures à la une
+  try {
+    const featured = await API.get('/cars/featured/');
+    const grid = document.getElementById('featuredCarsGrid');
+    if (featured.length) {
+      grid.innerHTML = featured.map(car => CatalogPage.carCardHTML(car)).join('');
+      grid.querySelectorAll('[data-fav-car]').forEach(btn => btn.addEventListener('click', () => Favorites.toggle(btn.dataset.favCar, btn)));
+    } else {
+      grid.innerHTML = '<p class="text-muted2 text-center col-12">Aucune voiture à la une.</p>';
+    }
+  } catch {}
+
+  // Avis (cartes glass sombres)
+  try {
+    const reviews = await API.get('/reviews/featured/');
+    const rg = document.getElementById('featuredReviews');
+    if (reviews.length) {
+      rg.innerHTML = reviews.map(r => `
+        <div class="col-lg-4 col-md-6">
+          <div class="cfx-review">
+            <div class="d-flex justify-content-between mb-3">
+              <div class="d-flex align-items-center gap-2">
+                <div class="cfx-avatar">${(r.client_name||'?')[0].toUpperCase()}</div>
+                <div>
+                  <div class="fw-600 small text-white">${r.client_name || 'Client'}</div>
+                  <div class="text-muted2" style="font-size:.72rem;">${new Date(r.created_at).toLocaleDateString('fr-TN')}</div>
+                </div>
+              </div>
+              <div style="color:#f5a623;letter-spacing:1px;">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
+            </div>
+            ${r.title ? `<h6 class="fw-700 text-white mb-2">${r.title}</h6>` : ''}
+            <p class="text-muted2 small mb-0">${r.comment}</p>
+          </div>
+        </div>`).join('');
+    } else {
+      rg.innerHTML = '<p class="text-muted2 text-center col-12">Aucun avis pour le moment.</p>';
+    }
+  } catch {}
+
+  // Effet de lumière qui suit la souris sur les cartes services
+  document.querySelectorAll('.js-tilt').forEach(card => {
+    card.addEventListener('mousemove', e => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      card.style.setProperty('--my', `${e.clientY - r.top}px`);
+    });
+  });
+});
+
+async function loadModels() {
+  const brand = document.getElementById('heroSearchBrand').value;
+  const sel = document.getElementById('heroSearchModel');
+  sel.innerHTML = '<option value="">Modèle</option>';
+  if (!brand) return;
+  try {
+    const data = await API.get('/cars/models/', { brand });
+    (data.results || data).forEach(m => { sel.innerHTML += `<option value="${m.id}">${m.name}</option>`; });
+  } catch {}
+}
+
+function heroSearch() {
+  const brand = document.getElementById('heroSearchBrand').value;
+  const model = document.getElementById('heroSearchModel').value;
+  const budget = document.getElementById('heroSearchBudget').value;
+  let url = '/voitures/?';
+  if (brand) url += `brand=${brand}&`;
+  if (model) url += `model=${model}&`;
+  if (budget) {
+    const [min, max] = budget.split(',');
+    if (min) url += `price_min=${min}&`;
+    if (max) url += `price_max=${max}&`;
+  }
+  window.location.href = url;
+}
+</script>
+{% endblock %}

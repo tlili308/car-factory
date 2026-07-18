@@ -1,0 +1,222 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Catalogue Voitures - Car Factory{% endblock %}
+
+{% block content %}
+<div data-page="catalog">
+
+<!-- Page Header -->
+<div style="background:linear-gradient(135deg,#0f172a,#1e3a5f);padding:3rem 0 2rem;">
+  <div class="container-xl">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/" class="text-warning">Accueil</a></li>
+        <li class="breadcrumb-item active text-light">Voitures</li>
+      </ol>
+    </nav>
+    <h1 class="text-white fw-800 mb-1">Catalogue de Voitures</h1>
+    <p class="text-secondary mb-0"><span id="carsCount">–</span> véhicules disponibles</p>
+  </div>
+</div>
+
+<div class="container-xl py-4">
+  <div class="row g-4">
+
+    <!-- ── SIDEBAR FILTERS ── -->
+    <div class="col-xl-3 col-lg-3">
+      <div class="cf-filter-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="fw-700 mb-0">Filtres</h6>
+          <button class="btn btn-link btn-sm text-danger p-0 text-decoration-none" onclick="CatalogPage.resetFilters()">
+            <i class="bi bi-x-circle me-1"></i>Réinitialiser
+          </button>
+        </div>
+
+        <!-- Search -->
+        <div class="filter-group">
+          <label class="filter-title">Recherche</label>
+          <div class="input-group">
+            <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+            <input type="text" class="form-control cf-input border-start-0 ps-0" id="carSearch" placeholder="Marque, modèle...">
+          </div>
+        </div>
+
+        <!-- Brand -->
+        <div class="filter-group">
+          <label class="filter-title">Marque</label>
+          <select class="form-select cf-input" data-filter="brand" id="filterBrand">
+            <option value="">Toutes les marques</option>
+          </select>
+        </div>
+
+        <!-- Model -->
+        <div class="filter-group">
+          <label class="filter-title">Modèle</label>
+          <select class="form-select cf-input" data-filter="model" id="filterModel">
+            <option value="">Tous les modèles</option>
+          </select>
+        </div>
+
+        <!-- Fuel -->
+        <div class="filter-group">
+          <label class="filter-title">Carburant</label>
+          <select class="form-select cf-input" data-filter="fuel_type">
+            <option value="">Tous</option>
+            <option value="gasoline">Essence</option>
+            <option value="diesel">Diesel</option>
+            <option value="electric">Électrique</option>
+            <option value="hybrid">Hybride</option>
+            <option value="lpg">GPL</option>
+          </select>
+        </div>
+
+        <!-- Transmission -->
+        <div class="filter-group">
+          <label class="filter-title">Transmission</label>
+          <select class="form-select cf-input" data-filter="transmission">
+            <option value="">Toutes</option>
+            <option value="manual">Manuelle</option>
+            <option value="automatic">Automatique</option>
+          </select>
+        </div>
+
+        <!-- Body type -->
+        <div class="filter-group">
+          <label class="filter-title">Carrosserie</label>
+          <select class="form-select cf-input" data-filter="body_type">
+            <option value="">Toutes</option>
+            <option value="sedan">Berline</option>
+            <option value="suv">SUV</option>
+            <option value="coupe">Coupé</option>
+            <option value="convertible">Cabriolet</option>
+            <option value="hatchback">Compacte</option>
+            <option value="wagon">Break</option>
+          </select>
+        </div>
+
+        <!-- Price Range -->
+        <div class="filter-group">
+          <label class="filter-title">Budget (TND)</label>
+          <div class="d-flex gap-2 mb-2">
+            <input type="number" class="form-control cf-input" id="priceMin" placeholder="Min" min="0" step="1000">
+            <input type="number" class="form-control cf-input" id="priceMax" placeholder="Max" min="0" step="1000">
+          </div>
+          <div class="price-range-display" id="priceDisplay">Tous prix</div>
+        </div>
+
+        <!-- For rent only -->
+        <div class="filter-group">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="filterRent" data-filter="is_for_rent" value="true">
+            <label class="form-check-label cf-label" for="filterRent">Location uniquement</label>
+          </div>
+          <div class="form-check mt-2">
+            <input class="form-check-input" type="checkbox" id="filterFeatured" data-filter="is_featured" value="true">
+            <label class="form-check-label cf-label" for="filterFeatured">Voitures vedettes</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── RESULTS ── -->
+    <div class="col-xl-9 col-lg-9">
+
+      <!-- Toolbar -->
+      <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+        <div class="d-flex gap-2 flex-wrap">
+          <span class="text-muted small mt-1"><strong id="carsCount2">–</strong> résultats</span>
+          <div class="btn-group btn-group-sm ms-2">
+            <button class="btn btn-outline-secondary active" data-sort="-created_at">Récents</button>
+            <button class="btn btn-outline-secondary" data-sort="price">Prix ↑</button>
+            <button class="btn btn-outline-secondary" data-sort="-price">Prix ↓</button>
+            <button class="btn btn-outline-secondary" data-sort="-views_count">Populaires</button>
+          </div>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-secondary btn-sm" id="viewGrid" title="Grille">
+            <i class="bi bi-grid-3x3-gap"></i>
+          </button>
+          <button class="btn btn-outline-secondary btn-sm" id="viewList" title="Liste">
+            <i class="bi bi-list-ul"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Skeleton Loader -->
+      <div id="carSkeleton" class="d-none">
+        <div class="row g-4">
+          {% for i in "123456" %}
+          <div class="col-xl-4 col-md-6">
+            <div class="car-card p-0">
+              <div style="height:220px;background:linear-gradient(90deg,#f1f5f9 25%,#e2e8f0 50%,#f1f5f9 75%);background-size:200%;animation:shimmer 1.5s infinite;"></div>
+              <div class="p-3">
+                <div style="height:12px;background:#f1f5f9;border-radius:6px;width:40%;margin-bottom:8px;"></div>
+                <div style="height:18px;background:#f1f5f9;border-radius:6px;width:70%;margin-bottom:12px;"></div>
+                <div style="height:12px;background:#f1f5f9;border-radius:6px;width:90%;"></div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Cars Grid -->
+      <div class="row g-4" id="carGrid"></div>
+
+      <!-- Pagination -->
+      <div id="carPagination" class="mt-4"></div>
+    </div>
+  </div>
+</div>
+
+<style>
+@keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+</style>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  // Load brands
+  try {
+    const brands = await API.get('/cars/brands/');
+    const sel = document.getElementById('filterBrand');
+    (brands.results || brands).forEach(b => {
+      sel.innerHTML += `<option value="${b.id}">${b.name} (${b.cars_count || 0})</option>`;
+    });
+  } catch {}
+
+  // Brand → model dependency
+  document.getElementById('filterBrand')?.addEventListener('change', async function() {
+    const modelSel = document.getElementById('filterModel');
+    modelSel.innerHTML = '<option value="">Tous les modèles</option>';
+    if (!this.value) return;
+    try {
+      const models = await API.get('/cars/models/', { brand: this.value });
+      (models.results || models).forEach(m => {
+        modelSel.innerHTML += `<option value="${m.id}">${m.name}</option>`;
+      });
+    } catch {}
+  });
+
+  // URL params → pre-fill filters
+  const params = new URLSearchParams(window.location.search);
+  params.forEach((val, key) => {
+    const el = document.querySelector(`[data-filter="${key}"]`);
+    if (el) { el.value = val; CatalogPage.filters[key] = val; }
+  });
+
+  // Sync count display
+  const updateCount = () => {
+    const c = document.getElementById('carsCount');
+    const c2 = document.getElementById('carsCount2');
+    if (c && c2) c2.textContent = c.textContent;
+  };
+  const observer = new MutationObserver(updateCount);
+  const cEl = document.getElementById('carsCount');
+  if (cEl) observer.observe(cEl, { childList: true, characterData: true, subtree: true });
+});
+</script>
+{% endblock %}

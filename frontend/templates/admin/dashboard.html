@@ -1,0 +1,349 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Dashboard Admin - Car Factory{% endblock %}
+
+{% block content %}
+<div class="d-flex" style="min-height:100vh;">
+  <nav class="d-none d-lg-flex flex-column" style="width:260px;min-height:100vh;background:linear-gradient(180deg,#0f172a,#1e3a5f);position:fixed;top:0;left:0;z-index:100;padding-top:4rem;">
+    <div class="px-3 py-3 border-bottom border-white border-opacity-10">
+      <div class="d-flex align-items-center gap-2">
+        <div class="rounded-circle bg-warning d-flex align-items-center justify-content-center" style="width:36px;height:36px;"><i class="bi bi-shield-check text-dark fw-bold"></i></div>
+        <div><div class="text-white fw-700 small">Administration</div><div class="text-warning" style="font-size:0.7rem;">Car Factory</div></div>
+      </div>
+    </div>
+    <div class="flex-grow-1 py-2">
+      <a href="/dashboard/" class="d-flex align-items-center gap-2 px-3 py-2 text-white text-decoration-none" style="background:rgba(245,166,35,0.15);border-left:3px solid var(--cf-gold);"><i class="bi bi-grid text-warning"></i><span class="small fw-600">Tableau de bord</span></a>
+      <a href="/dashboard/voitures/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-car-front"></i><span class="small">Voitures</span></a>
+      <a href="/dashboard/commandes/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-bag-check"></i><span class="small">Commandes</span></a>
+      <a href="/dashboard/locations/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-calendar-check"></i><span class="small">Locations</span></a>
+      <a href="/dashboard/reparations/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-tools"></i><span class="small">Réparations</span></a>
+      <a href="/dashboard/rendez-vous/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-calendar3"></i><span class="small">Rendez-vous</span></a>
+      <a href="/dashboard/accessoires/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-bag"></i><span class="small">Accessoires</span></a>
+      <a href="/dashboard/pieces/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-gear-wide"></i><span class="small">Pièces</span></a>
+      <a href="/dashboard/employes/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-person-badge"></i><span class="small">Employés</span></a>
+      <a href="/dashboard/clients/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-people"></i><span class="small">Clients</span></a>
+      <a href="/dashboard/paiements/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-credit-card"></i><span class="small">Paiements</span></a>
+      <a href="/dashboard/avis/" class="d-flex align-items-center gap-2 px-3 py-2 text-secondary text-decoration-none hover-gold"><i class="bi bi-star"></i><span class="small">Avis</span></a>
+    </div>
+    <div class="px-3 py-3 border-top border-white border-opacity-10">
+      <a href="/dashboard/ajouter/" class="btn btn-warning w-100 fw-700 py-2" style="border-radius:12px;">
+        <i class="bi bi-plus-circle-fill me-2"></i>Ajouter un produit
+      </a>
+    </div>
+  </nav>
+
+  <div class="flex-grow-1" style="margin-left:260px;">
+    <div style="background:linear-gradient(135deg,#0f172a,#1e3a5f);padding:2rem 2rem 1.5rem;">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h1 class="text-white fw-800 mb-0 h4"><i class="bi bi-grid me-2 text-warning"></i>Tableau de bord</h1>
+          <p class="text-secondary mb-0 small" id="pageDate"></p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <button class="btn btn-outline-warning btn-sm" onclick="DashboardCharts.init()" title="Actualiser">
+            <i class="bi bi-arrow-clockwise"></i>
+          </button>
+          <div class="dropdown">
+            <button class="btn btn-warning btn-sm dropdown-toggle" data-bs-toggle="dropdown">
+              <i class="bi bi-person-circle me-1"></i>
+              <span id="adminName">Admin</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end cf-dropdown">
+              <li><a class="dropdown-item" href="/profil/"><i class="bi bi-person me-2"></i>Profil</a></li>
+              <li><hr class="dropdown-divider border-secondary"></li>
+              <li><a class="dropdown-item text-danger" href="#" id="sidebarLogout"><i class="bi bi-box-arrow-right me-2"></i>Déconnexion</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-4">
+      <!-- KPI CARDS -->
+      <div class="row g-3 mb-4">
+        <div class="col-xl-3 col-md-6">
+          <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <div class="stat-icon" style="background:rgba(245,166,35,0.12);color:var(--cf-gold);">
+                <i class="bi bi-cash-coin"></i>
+              </div>
+            </div>
+            <div class="stat-value text-warning" id="statTotalRevenue">–</div>
+            <div class="stat-label">Chiffre d'affaires total</div>
+          </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+          <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <div class="stat-icon" style="background:rgba(59,130,246,0.12);color:#3b82f6;">
+                <i class="bi bi-wallet2"></i>
+              </div>
+            </div>
+            <div class="stat-value" id="statMonthlyRevenue">–</div>
+            <div class="stat-label">Revenu ce mois</div>
+          </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+          <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <div class="stat-icon" style="background:rgba(34,197,94,0.12);color:#22c55e;">
+                <i class="bi bi-car-front"></i>
+              </div>
+            </div>
+            <div class="stat-value text-success" id="statAvailableCars">–</div>
+            <div class="stat-label">Voitures disponibles</div>
+          </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+          <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <div class="stat-icon" style="background:rgba(239,68,68,0.12);color:#ef4444;">
+                <i class="bi bi-hourglass-split"></i>
+              </div>
+            </div>
+            <div class="stat-value text-danger" id="statPendingOrders">–</div>
+            <div class="stat-label">Commandes en attente</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHARTS ROW -->
+      <div class="row g-3 mb-4">
+        <div class="col-xl-8">
+          <div class="cf-form-card">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <div>
+                <h6 class="fw-700 mb-0">Chiffre d'affaires</h6>
+                <small class="text-muted">Évolution mensuelle</small>
+              </div>
+              <div class="btn-group btn-group-sm">
+                <button class="btn btn-outline-secondary active" data-period="year">Année</button>
+                <button class="btn btn-outline-secondary" data-period="month">Mois</button>
+                <button class="btn btn-outline-secondary" data-period="week">Semaine</button>
+              </div>
+            </div>
+            <div style="height:260px;">
+              <canvas id="revenueChart"></canvas>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-4">
+          <div class="cf-form-card h-100">
+            <div class="mb-4">
+              <h6 class="fw-700 mb-0">Statut des voitures</h6>
+              <small class="text-muted">Répartition du parc</small>
+            </div>
+            <div style="height:220px;">
+              <canvas id="carStatusChart"></canvas>
+            </div>
+            <div id="carStatusLegend" class="mt-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECOND ROW -->
+      <div class="row g-3 mb-4">
+        <div class="col-xl-4">
+          <div class="cf-form-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h6 class="fw-700 mb-0">Utilisateurs</h6>
+              <a href="/dashboard/clients/" class="btn btn-sm btn-outline-warning">Voir tout</a>
+            </div>
+            <canvas id="usersChart" height="180"></canvas>
+            <div class="row g-2 mt-2" id="userStats">
+              <div class="col-4 text-center">
+                <div class="fw-700" id="statClients">–</div>
+                <div class="text-muted" style="font-size:0.72rem;">Clients</div>
+              </div>
+              <div class="col-4 text-center">
+                <div class="fw-700" id="statEmployees">–</div>
+                <div class="text-muted" style="font-size:0.72rem;">Employés</div>
+              </div>
+              <div class="col-4 text-center">
+                <div class="fw-700" id="statNewUsers">–</div>
+                <div class="text-muted" style="font-size:0.72rem;">Nouveaux</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-4">
+          <div class="cf-form-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h6 class="fw-700 mb-0">Marques populaires</h6>
+            </div>
+            <div id="brandStats"></div>
+          </div>
+        </div>
+        <div class="col-xl-4">
+          <div class="cf-form-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h6 class="fw-700 mb-0">Méthodes de paiement</h6>
+            </div>
+            <canvas id="paymentMethodChart" height="200"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- RECENT TABLES -->
+      <div class="row g-3">
+        <div class="col-xl-7">
+          <div class="cf-form-card p-0 overflow-hidden">
+            <div class="d-flex justify-content-between align-items-center p-3 pb-0">
+              <h6 class="fw-700 mb-0">Dernières commandes</h6>
+              <a href="/dashboard/commandes/" class="btn btn-sm btn-outline-warning">Voir tout</a>
+            </div>
+            <div class="table-responsive">
+              <table class="table cf-table mb-0">
+                <thead>
+                  <tr>
+                    <th>N° Commande</th>
+                    <th>Client</th>
+                    <th>Total</th>
+                    <th>Statut</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody id="recentOrdersTable">
+                  <tr><td colspan="5" class="text-center text-muted py-3">Chargement...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-5">
+          <div class="cf-form-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h6 class="fw-700 mb-0">Réparations actives</h6>
+              <a href="/dashboard/reparations/" class="btn btn-sm btn-outline-warning">Voir tout</a>
+            </div>
+            <div id="activeRepairsList">
+              <p class="text-muted small text-center">Chargement...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (!Auth.isAdmin()) { window.location.href = '/connexion/'; return; }
+
+  const user = Auth.getUser();
+  document.getElementById('adminName').textContent = user.first_name || user.username;
+  document.getElementById('pageDate').textContent = new Date().toLocaleDateString('fr-TN', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+
+  document.getElementById('sidebarLogout')?.addEventListener('click', (e) => { e.preventDefault(); Auth.logout(); });
+
+  loadDashboardData();
+});
+
+async function loadDashboardData() {
+  DashboardCharts.init();
+  loadRecentOrders();
+  loadActiveRepairs();
+  loadUserStats();
+  loadBrandStats();
+}
+
+async function loadRecentOrders() {
+  try {
+    const data = await API.get('/orders/', { page_size: 5, ordering: '-created_at' });
+    const tbody = document.getElementById('recentOrdersTable');
+    if (!data.results?.length) { tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">Aucune commande</td></tr>'; return; }
+    const statusMap = { pending:'pending', confirmed:'confirmed', processing:'active', shipped:'active', delivered:'completed', cancelled:'cancelled' };
+    tbody.innerHTML = data.results.map(o => `
+      <tr>
+        <td><a href="/dashboard/commandes/${o.id}/" class="text-warning fw-600">${o.order_number}</a></td>
+        <td>${o.client_name || '–'}</td>
+        <td class="fw-600">${Number(o.total).toLocaleString('fr-TN')} TND</td>
+        <td><span class="status-badge status-${statusMap[o.status] || 'pending'}">${o.status_display}</span></td>
+        <td class="text-muted small">${new Date(o.created_at).toLocaleDateString('fr-TN')}</td>
+      </tr>`).join('');
+  } catch {}
+}
+
+async function loadActiveRepairs() {
+  try {
+    const data = await API.get('/repairs/', { page_size: 5, ordering: '-created_at' });
+    const el = document.getElementById('activeRepairsList');
+    if (!data.results?.length) { el.innerHTML = '<p class="text-muted small text-center">Aucune réparation active.</p>'; return; }
+    el.innerHTML = data.results.map(r => {
+      const prioClass = { urgent:'danger', high:'warning', normal:'info', low:'secondary' };
+      return `
+        <div class="d-flex align-items-center gap-3 py-2 border-bottom">
+          <div class="stat-icon" style="background:rgba(245,166,35,0.1);color:var(--cf-gold);width:36px;height:36px;border-radius:10px;flex-shrink:0;">
+            <i class="bi bi-tools" style="font-size:14px;"></i>
+          </div>
+          <div class="flex-fill overflow-hidden">
+            <div class="fw-600 small text-truncate">${r.client_name || 'Client'}</div>
+            <div class="text-muted" style="font-size:0.75rem;">${r.category_name || 'Réparation'}</div>
+          </div>
+          <div class="text-end">
+            <span class="badge bg-${prioClass[r.priority] || 'secondary'} rounded-pill">${r.priority_display}</span>
+            <div class="text-muted" style="font-size:0.7rem;">${new Date(r.created_at).toLocaleDateString('fr-TN')}</div>
+          </div>
+        </div>`;
+    }).join('');
+  } catch {}
+}
+
+async function loadUserStats() {
+  try {
+    const data = await API.get('/auth/users/stats/');
+    document.getElementById('statClients').textContent = data.clients || 0;
+    document.getElementById('statEmployees').textContent = data.employees || 0;
+    document.getElementById('statNewUsers').textContent = data.new_this_month || 0;
+
+    const ctx = document.getElementById('usersChart');
+    if (!ctx) return;
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: ['Clients', 'Employés', 'Admins'],
+        datasets: [{ data: [data.clients, data.employees, data.admins],
+          backgroundColor: ['rgba(59,130,246,0.8)', 'rgba(34,197,94,0.8)', 'rgba(245,166,35,0.8)'],
+          borderRadius: 8, borderSkipped: false }]
+      },
+      options: { responsive: true, plugins: { legend: { display: false } },
+        scales: { y: { grid: { color: 'rgba(0,0,0,0.05)' } }, x: { grid: { display: false } } } }
+    });
+  } catch {}
+}
+
+async function loadBrandStats() {
+  try {
+    const data = await API.get('/cars/stats/');
+    const el = document.getElementById('brandStats');
+    if (!data.by_brand?.length) return;
+    const max = data.by_brand[0].count;
+    el.innerHTML = data.by_brand.slice(0, 6).map(b => `
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <div class="text-muted small" style="width:70px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${b.brand__name}</div>
+        <div class="progress flex-fill" style="height:8px;border-radius:4px;">
+          <div class="progress-bar bg-warning" style="width:${(b.count/max*100).toFixed(0)}%;border-radius:4px;"></div>
+        </div>
+        <div class="small fw-600" style="width:24px;text-align:right;">${b.count}</div>
+      </div>`).join('');
+
+    if (data.by_fuel) {
+      const pCtx = document.getElementById('paymentMethodChart');
+      if (pCtx) {
+        new Chart(pCtx, {
+          type: 'pie',
+          data: {
+            labels: data.by_fuel.map(f => ({ gasoline:'Essence', diesel:'Diesel', electric:'Élec.', hybrid:'Hybride', lpg:'GPL' }[f.fuel_type] || f.fuel_type)),
+            datasets: [{ data: data.by_fuel.map(f => f.count),
+              backgroundColor: ['#3b82f6','#1e293b','#22c55e','#a855f7','#f59e0b'], borderWidth: 0 }]
+          },
+          options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 10 } } } }
+        });
+      }
+    }
+  } catch {}
+}
+</script>
+{% endblock %}

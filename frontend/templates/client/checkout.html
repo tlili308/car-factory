@@ -1,0 +1,239 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Finaliser la commande - Car Factory{% endblock %}
+{% block content %}
+
+<div style="background:linear-gradient(135deg,#0f172a,#1e3a5f);padding:3rem 0 2rem;">
+  <div class="container-xl">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/" class="text-warning">Accueil</a></li>
+        <li class="breadcrumb-item"><a href="/panier/" class="text-warning">Panier</a></li>
+        <li class="breadcrumb-item active text-light">Commande</li>
+      </ol>
+    </nav>
+    <h1 class="text-white fw-800 mb-0">Finaliser la commande</h1>
+  </div>
+</div>
+
+<div class="container-xl py-4">
+  <!-- Panier vide -->
+  <div id="checkoutEmpty" class="text-center py-5 d-none">
+    <i class="bi bi-cart-x display-1 text-muted"></i>
+    <h4 class="mt-3 text-muted">Votre panier est vide</h4>
+    <a href="/voitures/" class="btn btn-warning px-4 mt-2">Découvrir nos voitures</a>
+  </div>
+
+  <div id="checkoutContent" class="d-none">
+    <form id="checkoutForm">
+      <div class="row g-4">
+        <!-- Colonne gauche : livraison + paiement -->
+        <div class="col-lg-7">
+          <!-- Adresse de livraison -->
+          <div class="cf-form-card mb-4">
+            <h5 class="fw-700 mb-3"><i class="bi bi-truck me-2 text-warning"></i>Adresse de livraison</h5>
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="cf-label">Adresse *</label>
+                <input type="text" class="form-control cf-input" id="coAddress" placeholder="N° et rue" required>
+              </div>
+              <div class="col-md-5">
+                <label class="cf-label">Ville *</label>
+                <input type="text" class="form-control cf-input" id="coCity" placeholder="Ville" required>
+              </div>
+              <div class="col-md-3">
+                <label class="cf-label">Code postal *</label>
+                <input type="text" class="form-control cf-input" id="coPostal" placeholder="0000" required>
+              </div>
+              <div class="col-md-4">
+                <label class="cf-label">Pays *</label>
+                <input type="text" class="form-control cf-input" id="coCountry" value="Tunisie" required>
+              </div>
+              <div class="col-12">
+                <label class="cf-label">Note (optionnel)</label>
+                <textarea class="form-control cf-input" id="coNotes" rows="2" placeholder="Instructions de livraison..."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Méthode de paiement -->
+          <div class="cf-form-card">
+            <h5 class="fw-700 mb-3"><i class="bi bi-credit-card me-2 text-warning"></i>Méthode de paiement</h5>
+            <div class="row g-2" id="paymentMethods">
+              <div class="col-md-6">
+                <label class="payment-option d-flex align-items-center gap-2 p-3 border rounded-3" style="cursor:pointer;">
+                  <input type="radio" name="payMethod" value="card" checked>
+                  <i class="bi bi-credit-card-2-front fs-5 text-warning"></i> Carte bancaire
+                </label>
+              </div>
+              <div class="col-md-6">
+                <label class="payment-option d-flex align-items-center gap-2 p-3 border rounded-3" style="cursor:pointer;">
+                  <input type="radio" name="payMethod" value="paypal">
+                  <i class="bi bi-paypal fs-5 text-primary"></i> PayPal
+                </label>
+              </div>
+              <div class="col-md-6">
+                <label class="payment-option d-flex align-items-center gap-2 p-3 border rounded-3" style="cursor:pointer;">
+                  <input type="radio" name="payMethod" value="bank_transfer">
+                  <i class="bi bi-bank fs-5 text-success"></i> Virement bancaire
+                </label>
+              </div>
+              <div class="col-md-6">
+                <label class="payment-option d-flex align-items-center gap-2 p-3 border rounded-3" style="cursor:pointer;">
+                  <input type="radio" name="payMethod" value="cash">
+                  <i class="bi bi-cash-coin fs-5 text-secondary"></i> Espèces à la livraison
+                </label>
+              </div>
+            </div>
+            <p class="text-muted small mt-3 mb-0">
+              <i class="bi bi-shield-lock me-1 text-success"></i>
+              Paiement simulé pour la démonstration — aucune transaction réelle n'est effectuée.
+            </p>
+          </div>
+        </div>
+
+        <!-- Colonne droite : récapitulatif -->
+        <div class="col-lg-5">
+          <div class="cf-form-card sticky-top" style="top:80px;">
+            <h5 class="fw-700 mb-3">Récapitulatif</h5>
+            <div id="checkoutItems" class="mb-3"></div>
+            <hr>
+            <div class="d-flex justify-content-between mb-2 small">
+              <span class="text-muted">Sous-total HT</span>
+              <span class="fw-600" id="coSubtotal">–</span>
+            </div>
+            <div class="d-flex justify-content-between mb-2 small">
+              <span class="text-muted">TVA (20%)</span>
+              <span class="fw-600" id="coTax">–</span>
+            </div>
+            <div class="d-flex justify-content-between mb-2 small">
+              <span class="text-muted">Livraison</span>
+              <span class="fw-600 text-success">Gratuite</span>
+            </div>
+            <hr>
+            <div class="d-flex justify-content-between mb-4">
+              <span class="fw-700">Total TTC</span>
+              <span class="fw-800 text-warning fs-5" id="coTotal">–</span>
+            </div>
+            <button type="submit" class="btn btn-warning fw-700 w-100 py-2" id="checkoutBtn">
+              <i class="bi bi-check2-circle me-2"></i>Confirmer et payer
+            </button>
+            <a href="/panier/" class="btn btn-link w-100 mt-2 text-muted small">
+              <i class="bi bi-arrow-left me-1"></i>Retour au panier
+            </a>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}
+{% block extra_js %}
+<script>
+const CheckoutPage = {
+  cart: null,
+
+  async init() {
+    // Accès réservé aux utilisateurs connectés
+    if (!Auth.isAuthenticated()) { window.location.href = '/connexion/?next=/commande/'; return; }
+    await this.load();
+  },
+
+  async load() {
+    try {
+      this.cart = await API.get('/orders/cart/');
+      this.render();
+    } catch {
+      Toast.error('Impossible de charger le panier.');
+    }
+  },
+
+  render() {
+    const empty = document.getElementById('checkoutEmpty');
+    const content = document.getElementById('checkoutContent');
+    if (!this.cart.cart_items?.length) {
+      empty.classList.remove('d-none');
+      content.classList.add('d-none');
+      return;
+    }
+    empty.classList.add('d-none');
+    content.classList.remove('d-none');
+
+    // Liste des articles
+    document.getElementById('checkoutItems').innerHTML = this.cart.cart_items.map(item => `
+      <div class="d-flex justify-content-between align-items-start mb-2 small">
+        <div class="flex-fill pe-2">
+          <div class="fw-600">${item.item_name || 'Article'}</div>
+          <div class="text-muted">Quantité : ${item.quantity}</div>
+        </div>
+        <div class="fw-600 text-nowrap">${Number(item.line_total).toLocaleString('fr-TN')} TND</div>
+      </div>`).join('');
+
+    // Totaux (le panier renvoie un total TTC ; on isole la TVA à 20%)
+    const total = Number(this.cart.total);
+    const tax = total * 0.2 / 1.2;
+    const subtotal = total - tax;
+    const fmt = n => n.toLocaleString('fr-TN', { minimumFractionDigits: 2 }) + ' TND';
+    document.getElementById('coSubtotal').textContent = fmt(subtotal);
+    document.getElementById('coTax').textContent = fmt(tax);
+    document.getElementById('coTotal').textContent = fmt(total);
+
+    // Pré-remplit l'adresse depuis le profil si disponible
+    const user = Auth.getUser();
+    if (user) {
+      if (user.address) document.getElementById('coAddress').value = user.address;
+      if (user.city) document.getElementById('coCity').value = user.city;
+      if (user.postal_code) document.getElementById('coPostal').value = user.postal_code;
+      if (user.country) document.getElementById('coCountry').value = user.country;
+    }
+  },
+
+  async submit(e) {
+    e.preventDefault();
+    const btn = document.getElementById('checkoutBtn');
+    const original = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Traitement...';
+
+    try {
+      // 1) Création de la commande à partir du panier
+      const order = await API.post('/orders/checkout/', {
+        shipping_address: document.getElementById('coAddress').value.trim(),
+        shipping_city: document.getElementById('coCity').value.trim(),
+        shipping_postal_code: document.getElementById('coPostal').value.trim(),
+        shipping_country: document.getElementById('coCountry').value.trim(),
+        notes: document.getElementById('coNotes').value.trim(),
+      });
+
+      // 2) Création du paiement associé (génère aussi la facture PDF)
+      const method = document.querySelector('input[name="payMethod"]:checked').value;
+      try {
+        await API.post('/payments/create/', {
+          order: order.id,
+          amount: order.total,
+          method: method,
+        });
+      } catch (payErr) {
+        // La commande existe : on prévient sans bloquer
+        Toast.warning('Commande créée, mais le paiement n\'a pas pu être finalisé.');
+      }
+
+      Cart.updateCount();
+      Toast.success('Commande confirmée ! Merci de votre confiance.');
+      setTimeout(() => window.location.href = `/mes-commandes/${order.id}/`, 1000);
+    } catch (err) {
+      const msg = Object.values(err.data || {}).flat().join(' ');
+      Toast.error(msg || 'Erreur lors de la validation de la commande.');
+      btn.disabled = false;
+      btn.innerHTML = original;
+    }
+  }
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  CheckoutPage.init();
+  document.getElementById('checkoutForm').addEventListener('submit', (e) => CheckoutPage.submit(e));
+});
+</script>
+{% endblock %}
